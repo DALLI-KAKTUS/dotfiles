@@ -20,6 +20,7 @@ _: {
         pr = "";
       };
       includeCoAuthoredBy = false;
+      permissions.defaultMode = "auto";
     };
   };
 }
