@@ -85,6 +85,8 @@
     };
     nushell = {
       enable = true;
+      # load home.sessionVariables like zsh does (26.11 default; stateVersion still means false)
+      loadSessionVariables = true;
       # for editing directly to config.nu
       extraConfig = ''
         let carapace_completer = {|spans|

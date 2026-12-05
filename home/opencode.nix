@@ -20,21 +20,11 @@
 in {
   programs.opencode = {
     enable = true;
-    # TODO: TEMPORARY OVERRIDE, the goal is the plain `package = pkgs-unstable.opencode;`
-    # Why (opencode 2.2.5, 2026-11): nixpkgs has no Darwin cache for it and the local build
-    # is broken. Bun can't verify GitHub's certificate inside the sandbox, and nixpkgs' fixed
-    # node_modules hash doesn't match what a Mac produces. nixpkgs doesn't verify outputHash;
-    # it was taken from the first build on this Mac.
-    # Remove it when this says "will be fetched" without listing builds:
+    # The Darwin build comes from the binary cache. If a bump makes it build locally again
+    # (node_modules hash mismatch, Bun certificate errors in the sandbox), check
     #   nix build --dry-run nixpkgs/nixos-unstable#opencode
-    # If the version changes before then, outputHash needs the new hash,
-    # and the build downloads ~5 GB of node_modules plus LLVM/SDK.
-    package = pkgs-unstable.opencode.overrideAttrs (old: {
-      node_modules = old.node_modules.overrideAttrs (_: {
-        preBuild = "export NODE_EXTRA_CA_CERTS=${pkgs-unstable.cacert}/etc/ssl/certs/ca-bundle.crt";
-        outputHash = "sha256-dIveiaiPFGSItwLyeMuPDxTE9gpvvnlTCB/+nG24qCc=";
-      });
-    });
+    # and wait for it to say "will be fetched", or override node_modules' outputHash/preBuild.
+    package = pkgs-unstable.opencode;
     settings = {
       autoupdate = false;
       # Claude subscription: the built-in claude-agent provider that uses the Claude Code login
