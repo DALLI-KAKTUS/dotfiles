@@ -11,6 +11,9 @@
       enableCompletion = true;
       autosuggestion.enable = true;
       syntaxHighlighting.enable = true;
+      # `re` doesn't upgrade Homebrew packages (see brew-pkgs.nix); zsh-only since nushell
+      # aliases can't chain commands with &&
+      shellAliases.reup = "brew update && brew upgrade --greedy";
       profileExtra = ''
         eval "$(/opt/homebrew/bin/brew shellenv)"
       '';
