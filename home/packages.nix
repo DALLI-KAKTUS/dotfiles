@@ -25,6 +25,12 @@
     build-system = [py.setuptools];
     dependencies = [solidpython];
   };
+  # openscad-unstable names its CLI `openscad-unstable`; also provide the usual `openscad`
+  openscadCurrent = pkgs.symlinkJoin {
+    name = "openscad-current";
+    paths = [pkgs.openscad-unstable];
+    postBuild = "ln -s $out/bin/openscad-unstable $out/bin/openscad";
+  };
 in {
   home.packages = with pkgs; [
     # CLI tools
@@ -70,7 +76,7 @@ in {
     esptool
 
     # GUI apps
-    openscad-unstable # current Manifold-based build; the 2021.01 release is years old
+    openscadCurrent # openscad-unstable (Manifold-based); the 2021.01 release is years old
     rar
     mpv # qutebrowser's ,m plays the hinted link here
     obsidian
