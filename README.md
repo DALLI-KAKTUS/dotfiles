@@ -122,5 +122,5 @@ After the switch, complete the steps macOS or third-party apps cannot do declara
   System Settings, then restart if requested.
 - Turn on FileVault, sign in to iCloud, set up Focus modes/notifications, add WireGuard tunnels
   and join Wi-Fi networks.
-- Install KiCad PCM plugins and personal libraries and sign in to launchers (Steam,
-  CurseForge). Supply any disabled-cask apps and other `extraApps/` tools you need manually.
+- Install KiCad PCM plugins and personal libraries and sign in to Steam. Supply any
+  disabled-cask apps and other `extraApps/` tools you need manually.

@@ -83,8 +83,6 @@ _: {
       "Sikarugir-App/sikarugir/sikarugir"
       "wine-stable" # disabled
       "steam"
-      "curseforge"
-      "minecraft"
       # "epic-games"
       # "mythic"
       # "vmware-fusion"
