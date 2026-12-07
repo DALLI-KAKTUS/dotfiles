@@ -46,6 +46,7 @@ in {
     duf
     sd
     bat
+    age
     ripgrep
     ripgrep-all
     tldr
@@ -86,7 +87,7 @@ in {
 
     # GUI apps
     openscad
-    printrun # pronterface
+    #printrun # pronterface
     rar
     gcc-arm-embedded
     mpv # qutebrowser's ,m plays the hinted link here
@@ -115,6 +116,8 @@ in {
         uv
         intelhex
         pyusb
+        ezdxf
+        ipython
         gds3xtrude
       ]))
 
