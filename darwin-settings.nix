@@ -10,10 +10,16 @@
     pkgs.writeText "controlcenter-${name}.json"
     (builtins.toJSON (lib.importJSON ./dotfiles/controlcenter/${name}.json));
   # Wacom and Karabiner-Elements stay installed, but their background services are off
+  # (Karabiner 15+ uses the -v3 labels). WireGuard is not opened at login; tunnels still
+  # connect from System Settings > VPN.
   userAgents = [
     "com.wacom.DataStoreMgr"
     "Wacom_IOManager"
     "com.wacom.wacomtablet"
+    "com.wireguard.macos.login-item-helper"
+    "org.pqrs.service.agent.Karabiner-Core-Service-v3"
+    "org.pqrs.service.agent.Karabiner-Console-User-Server-v3"
+    "org.pqrs.service.agent.Karabiner-MultitouchExtension-v3"
     "org.pqrs.service.agent.Karabiner-Core-Service"
     "org.pqrs.service.agent.Karabiner-Menu"
     "org.pqrs.service.agent.Karabiner-MultitouchExtension"
@@ -24,6 +30,8 @@
   ];
   systemDaemons = [
     "com.wacom.UpdateHelper"
+    "org.pqrs.service.daemon.Karabiner-Core-Service-v3"
+    "org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon-v3"
     "org.pqrs.service.daemon.Karabiner-Core-Service"
     "org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon"
     "org.pqrs.service.daemon.karabiner_grabber"
@@ -363,7 +371,7 @@ in {
         ${asUser} defaults -currentHost write com.apple.controlcenter.bentoboxes boxes -data "$(/usr/bin/xxd -p ${ccData "layout"} | tr -d '\n')"
         killall -qu ${user} ControlCenter || true
 
-        echo >&2 "disabling Wacom and Karabiner-Elements background services..."
+        echo >&2 "disabling Wacom, Karabiner-Elements and WireGuard login services..."
         uid="$(id -u -- ${user})"
         for agent in ${toString userAgents}; do
           launchctl disable "gui/$uid/$agent" 2>/dev/null || true
