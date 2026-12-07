@@ -1,4 +1,38 @@
-{pkgs, ...}: {
+{
+  lib,
+  pkgs,
+  ...
+}: let
+  # vim.opt values
+  opts = {
+    expandtab = true;
+    tabstop = 2;
+    softtabstop = 2;
+    shiftwidth = 2;
+    number = true;
+    relativenumber = true;
+    backup = false;
+    swapfile = false;
+    # undo history survives closing the file (undotree is useful across sessions)
+    undofile = true;
+    # always reserve the sign column so gitsigns/diagnostics don't shift the text
+    signcolumn = "yes";
+    autoread = true;
+    spell = true;
+    spelllang = "en";
+    cursorline = true;
+    list = true;
+    listchars = {
+      tab = ">-";
+      trail = "•";
+    };
+    clipboard = "unnamedplus";
+    ignorecase = true;
+    smartcase = true;
+    termguicolors = true;
+    mouse = "a";
+  };
+in {
   programs.neovim = {
     enable = true;
     viAlias = true;
@@ -291,32 +325,14 @@
     ];
 
     # commenting: built-in gc / gcc (nvim >= 0.10)
-    extraConfig = ''
-      let mapleader = " "
-      nnoremap <SPACE> <Nop>
-      set expandtab
-      set tabstop=2
-      set softtabstop=2
-      set shiftwidth=2
-      set number
-      set relativenumber
-      set nobackup
-      set noswapfile
-      " undo history survives closing the file (undotree is useful across sessions)
-      set undofile
-      " always reserve the sign column so gitsigns/diagnostics don't shift the text
-      set signcolumn=yes
-      set autoread
-      set spell
-      set spelllang=en
-      set cursorline
-      set list
-      set listchars=tab:>-,trail:•
-      set clipboard=unnamedplus
-      set ignorecase
-      set smartcase
-      set termguicolors
-      set mouse=a
+    # mkOrder 100 puts this before the plugin configs, which map <leader> keys
+    initLua = lib.mkOrder 100 ''
+      vim.g.mapleader = " "
+      vim.keymap.set("n", "<Space>", "<Nop>")
+      ${lib.concatStrings (lib.mapAttrsToList (name: value: ''
+          vim.opt.${name} = ${lib.generators.toLua {} value}
+        '')
+        opts)}
     '';
   };
 }
