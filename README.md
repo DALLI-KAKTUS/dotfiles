@@ -61,12 +61,10 @@ safety net—review staged files before committing, and never force-add a secret
 - **Claude Code:** The `claude-code` cask supplies the CLI (`package = null`). With
   `mutableSettings`, the values in `home/claude-code.nix` are merged into a writable
   `~/.claude/settings.json` on every switch; other settings changed in the app are kept.
-- **KiCad / KiKit:** KiCad comes from a Homebrew cask. `home/apps.nix` seeds its versioned `10.0`
-  preferences only if missing; keep personal libraries and PCM plugins separately. The `kikit`
-  wrapper in `home/packages.nix` uses KiCad's bundled Python at `/Applications/KiCad/KiCad.app`
-  and installs KiKit to that Python's user site on first use (requires network access). If KiCad
-  changes its bundled Python path or major preferences version, update these paths. The KiKit
-  PCM plugin must also be installed from inside KiCad.
+- **KiCad and FreeCAD:** Both come from Homebrew casks and run as installed, without extra
+  Python packages (no KiKit, no CadQuery workbench). `home/apps.nix` seeds KiCad's versioned
+  `10.0` preferences and FreeCAD's `user.cfg` only if missing; keep personal libraries and PCM
+  plugins separately. If KiCad changes its major preferences version, update that path.
 - **OpenCode:** `home/opencode.nix` uses the unstable nixpkgs package from the binary cache and
   a hash-pinned Vim TUI plugin; theme and plugin go to `~/.config/opencode/cli.json` through
   `programs.opencode.cli`. Sign in once with `opencode auth login claude-agent` if using the

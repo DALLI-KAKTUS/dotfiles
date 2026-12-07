@@ -1,8 +1,4 @@
-{
-  lib,
-  pkgs,
-  ...
-}: let
+{pkgs, ...}: let
   py = pkgs.python313Packages;
   # gds3xtrude (GDS to OpenSCAD) and the solidpython 1.x it needs aren't in nixpkgs
   solidpython = py.buildPythonPackage rec {
@@ -29,16 +25,6 @@
     build-system = [py.setuptools];
     dependencies = [solidpython];
   };
-
-  # KiKit has to run in KiCad's own Python (it imports pcbnew); installed there on first use
-  kikit = pkgs.writeShellScriptBin "kikit" ''
-    py=/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3
-    if ! "$py" -c 'import kikit' 2>/dev/null; then
-      echo "kikit: installing KiKit into KiCad's Python (one time)" >&2
-      "$py" -m pip install --user --quiet kikit || exit 1
-    fi
-    exec "$py" -m kikit.ui "$@"
-  '';
 in {
   home.packages = with pkgs; [
     # CLI tools
@@ -82,7 +68,6 @@ in {
     wireguard-tools
     gcc-arm-embedded
     esptool
-    kikit
 
     # GUI apps
     openscad
@@ -138,15 +123,4 @@ in {
     alejandra
   ];
   programs.java.enable = true;
-
-  # CadQuery and build123d for FreeCAD's CadQuery workbench. The Homebrew FreeCAD bundles its
-  # own Python, so they go from PyPI into that Python's user site; skipped without FreeCAD.
-  # Pinned to one OpenCascade binding: build123d 0.11+ and ocp_gordon 0.2+ need a newer OCP.
-  home.activation.freecadCadquery = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    py=/Applications/FreeCAD.app/Contents/Resources/bin/python
-    if [ -x "$py" ] && ! "$py" -c 'from importlib.metadata import version as v; assert v("cadquery") == "2.7.0" and v("build123d") == "0.10.0"' 2>/dev/null; then
-      echo "freecad: installing CadQuery and build123d into FreeCAD's Python" >&2
-      run "$py" -m pip install --user --quiet "cadquery==2.7.0" "build123d==0.10.0" "ocp_gordon<0.2" || true
-    fi
-  '';
 }
