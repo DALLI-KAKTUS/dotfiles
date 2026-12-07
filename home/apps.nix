@@ -49,7 +49,7 @@ in {
   };
 
   # opened at login (Loop starts itself through its own launchAtLogin setting)
-  launchd.agents = lib.genAttrs ["Maccy" "Vorssaint" "WhatsApp"] (app: {
+  launchd.agents = lib.genAttrs ["CodexBar" "Maccy" "Vorssaint" "WhatsApp"] (app: {
     enable = true;
     config = {
       ProgramArguments = ["/usr/bin/open" "-a" app];
