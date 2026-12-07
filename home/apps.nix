@@ -15,8 +15,10 @@
     ".config/qalculate/qalculate-qt.cfg" = ../dotfiles/apps/qalculate/qalculate-qt.cfg;
     ".arduinoIDE/settings.json" = ../dotfiles/apps/arduino/settings.json;
     ".arduinoIDE/arduino-cli.yaml" = ../dotfiles/apps/arduino/arduino-cli.yaml;
-    "Library/Thonny/configuration.ini" = ../dotfiles/apps/thonny/configuration.ini;
+    "Library/Preferences/FreeCAD/user.cfg" = ../dotfiles/apps/freecad/user.cfg;
     "${appSupport}/org.inkscape.Inkscape/config/inkscape/preferences.xml" = ../dotfiles/apps/inkscape/preferences.xml;
+    "${appSupport}/obs-studio/global.ini" = ../dotfiles/apps/obs/global.ini;
+    "${appSupport}/obs-studio/user.ini" = ../dotfiles/apps/obs/user.ini;
     "${kicad}/kicad_common.json" = ../dotfiles/apps/kicad/kicad_common.json;
     "${kicad}/pcbnew.json" = ../dotfiles/apps/kicad/pcbnew.json;
     "${kicad}/eeschema.json" = ../dotfiles/apps/kicad/eeschema.json;
