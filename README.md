@@ -78,10 +78,10 @@ safety net—review staged files before committing, and never force-add a secret
   the flake, Anycubic Photon Workshop, ELEGOO SatelLite, the Arduino AVR/mbed toolchains and some
   Steam games are Intel-only; check them before macOS 28. Use ST's Mac-ARM installers for
   STM32CubeMX (6.18 or later) and STM32CubeProgrammer.
-- **Existing duplicates:** Local Homebrew installs of tools already provided by Nix (such as
-  CMake, PlatformIO and OpenJDK) are not listed a second time. Homebrew cleanup is disabled, so a
-  switch does not uninstall local copies. Both the TigerVNC GUI cask and the CLI formula are
-  declared because they install different entry points.
+- **No duplicates:** Tools provided by Nix are not also installed from Homebrew. Homebrew
+  cleanup is disabled, so an ad-hoc `brew install` of such a tool stays and shadows the Nix copy
+  on PATH (`/opt/homebrew/bin` comes first) until it is removed. Both the TigerVNC GUI cask and
+  the CLI formula are declared because they install different entry points.
 - **Power settings:** `darwin-settings.nix` uses `pmset` to keep the current 2-minute battery and
   10-minute AC display sleep timeouts. It does not restore scheduled system wakes or hardware state.
 - **Launch and activation:** Home Manager starts CodexBar, Maccy, Vorssaint and WhatsApp at login; Loop
