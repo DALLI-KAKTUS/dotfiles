@@ -28,6 +28,7 @@ in {
     nerd-fonts.victor-mono
     inter
     source-serif
+    (callPackage ./dotfiles/desktop-fonts.nix {})
   ];
   programs.zsh = {
     enable = true;
@@ -42,8 +43,21 @@ in {
   networking = {
     computerName = "Berke \"KAKTUS\" DİNÇ";
     localHostName = "Berke-KAKTUS-DINC-3";
-    applicationFirewall.enable = true;
+    applicationFirewall = {
+      enable = true;
+      blockAllIncoming = false;
+      allowSigned = true;
+      allowSignedApp = true;
+      enableStealthMode = false;
+    };
   };
+
+  # Keep separate display timeouts for battery and the charger.
+  system.activationScripts.power.text = ''
+    /usr/bin/pmset -b displaysleep 2 lessbright 1 womp 0
+    /usr/bin/pmset -c displaysleep 10 womp 1
+    /usr/bin/pmset -a sleep 1 disksleep 10 lowpowermode 0 powernap 1 ttyskeepawake 1 tcpkeepalive 1
+  '';
 
   system = {
     primaryUser = "kaktus";
@@ -79,10 +93,16 @@ in {
           "/System/Applications/System Settings.app"
           "/System/Applications/iPhone Mirroring.app"
         ];
+        persistent-others = [];
       };
       NSGlobalDomain = {
         KeyRepeat = 2;
         InitialKeyRepeat = 15;
+        AppleKeyboardUIMode = 0;
+        AppleShowScrollBars = "Automatic";
+        NSAutomaticCapitalizationEnabled = true;
+        NSAutomaticPeriodSubstitutionEnabled = true;
+        _HIHideMenuBar = false;
         NSWindowShouldDragOnGesture = true;
         AppleInterfaceStyleSwitchesAutomatically = true; # auto dark/light
         AppleMeasurementUnits = "Centimeters";
@@ -90,6 +110,9 @@ in {
         AppleTemperatureUnit = "Celsius";
         "com.apple.trackpad.scaling" = 1.5; # tracking speed
         "com.apple.sound.beep.volume" = 0.6074452;
+        "com.apple.springing.enabled" = true;
+        "com.apple.springing.delay" = 0.49960827827453613;
+        "com.apple.swipescrolldirection" = true;
       };
       hitoolbox.AppleFnUsageType = "Change Input Source"; # globe key
       menuExtraClock = {
@@ -106,6 +129,11 @@ in {
         AppleShowAllExtensions = true;
         AppleShowAllFiles = true;
         FXDefaultSearchScope = "SCcf";
+        FXPreferredViewStyle = "icnv";
+        NewWindowTarget = "Recents";
+        ShowExternalHardDrivesOnDesktop = true;
+        ShowHardDrivesOnDesktop = false;
+        ShowRemovableMediaOnDesktop = true;
         ShowPathbar = true;
         ShowStatusBar = false;
         FXRemoveOldTrashItems = true; # empty trash after 30 days
@@ -114,6 +142,12 @@ in {
         BatteryShowPercentage = true;
         Sound = false; # hide sound icon in menu bar
       };
+      ActivityMonitor = {
+        IconType = 0;
+        OpenMainWindow = true;
+        ShowCategory = 100;
+      };
+      spaces.spans-displays = false;
       WindowManager = {
         GloballyEnabled = true; # stage manager
         StageManagerHideWidgets = false;
@@ -127,6 +161,19 @@ in {
       trackpad = {
         Dragging = true;
         Clicking = true;
+        DragLock = false;
+        ActuateDetents = true;
+        ForceSuppressed = false;
+        TrackpadRightClick = true;
+        TrackpadCornerSecondaryClick = 0;
+        TrackpadFourFingerHorizSwipeGesture = 2;
+        TrackpadFourFingerVertSwipeGesture = 2;
+        TrackpadFourFingerPinchGesture = 2;
+        TrackpadMomentumScroll = true;
+        TrackpadPinch = true;
+        TrackpadRotate = true;
+        TrackpadTwoFingerDoubleTapGesture = true;
+        TrackpadTwoFingerFromRightEdgeSwipeGesture = 3;
         TrackpadThreeFingerDrag = true;
         # three finger swipes are taken by three finger drag
         TrackpadThreeFingerHorizSwipeGesture = 0;
@@ -142,6 +189,12 @@ in {
         NSGlobalDomain = {
           AppleActionOnDoubleClick = "Maximize"; # double click title bar
           "com.apple.mouse.scaling" = 1.5;
+          "com.apple.scrollwheel.scaling" = 0.3125;
+          "com.apple.trackpad.scrolling" = 0.3125;
+          "com.apple.trackpad.forceClick" = true;
+          AppleEnableMouseSwipeNavigateWithScrolls = true;
+          AppleScrollerPagingBehavior = false;
+          AppleReduceDesktopTinting = false;
           # orange accent & highlight color
           AppleAccentColor = 1;
           AppleHighlightColor = "1.000000 0.874510 0.701961 Orange";
@@ -187,6 +240,7 @@ in {
         };
         # menu bar: Control Center items shown and their order (distance from the right edge)
         "com.apple.controlcenter" = {
+          RemoteLiveActivitiesEnabled = true;
           "NSStatusItem Visible BentoBox" = true;
           "NSStatusItem Visible Shortcuts" = true;
           "NSStatusItem Visible KeyboardBrightness" = false;
@@ -229,7 +283,10 @@ in {
         "com.apple.TextInputMenu".visible = false;
         "com.apple.TextInputMenuAgent"."NSStatusItem VisibleCC Item-0" = false;
         # screen saver after 5 minutes
-        "~kaktus/Library/Preferences/ByHost/com.apple.screensaver".idleTime = 300;
+        "~kaktus/Library/Preferences/ByHost/com.apple.screensaver" = {
+          idleTime = 300;
+          showClock = true;
+        };
         # don't reopen windows when logging back in
         "com.apple.loginwindow".TALLogoutSavesState = false;
         "com.apple.desktopservices" = {
@@ -237,23 +294,53 @@ in {
           DSDontWriteNetworkStores = true;
           DSDontWriteUSBStores = true;
         };
-        "com.apple.screencapture".showsClicks = true;
+        "com.apple.screencapture" = {
+          showsClicks = true;
+          style = "selection";
+          target-screenshot = "file";
+          target-screenrecording = "file";
+        };
+        "com.apple.AdLib".allowApplePersonalizedAdvertising = false;
         "com.MrKai77.Loop" = import ./dotfiles/loop.nix;
         "com.vorssaint.utils" = import ./dotfiles/vorssaint.nix;
         "com.kairos.duetMac" = import ./dotfiles/duet.nix;
-        "com.apple.finder" = import ./dotfiles/finder-views.nix;
+        "com.apple.finder" =
+          (import ./dotfiles/finder-views.nix)
+          // {
+            FXArrangeGroupViewBy = "Name";
+            FXPreferredGroupBy = "Date Added";
+            ShowSidebar = true;
+          };
+        "com.apple.dock" = {
+          springboard-rows = 5;
+          wvous-bl-modifier = 0;
+          wvous-br-modifier = 0;
+          wvous-tl-modifier = 0;
+          wvous-tr-modifier = 0;
+        };
+        "org.hammerspoon.Hammerspoon" = {
+          MJShowMenuIconKey = true;
+          SUAutomaticallyUpdate = false;
+          SUEnableAutomaticChecks = false;
+          SUSendProfileInfo = false;
+        };
         "com.apple.symbolichotkeys".AppleSymbolicHotKeys = import ./dotfiles/symbolichotkeys.nix;
-        # Siri: on, but no "Hey Siri", no type to Siri, hidden from menu bar
+        # Siri and Apple Intelligence: off (keep dictation enabled)
         "com.apple.assistant.support" = {
-          "Assistant Enabled" = true;
+          "Assistant Enabled" = false;
           "Dictation Enabled" = true;
         };
         "com.apple.Siri" = {
           StatusMenuVisible = false;
           TypeToSiriEnabled = false;
           VoiceTriggerUserEnabled = false;
+          UserHasDeclinedEnable = true;
           ContinuousSpellCheckingEnabled = false;
           GrammarCheckingEnabled = true;
+        };
+        "com.apple.CloudSubscriptionFeatures.optIn" = {
+          "956611024" = false;
+          auto_opt_in = false;
         };
       };
     };
@@ -268,6 +355,34 @@ in {
     ${asUser} defaults write com.apple.controlcenter ControlCenterDisplayableChronoControlsProviderConfiguration -data "$(/usr/bin/xxd -p ${ccData "controls"} | tr -d '\n')"
     ${asUser} defaults -currentHost write com.apple.controlcenter.bentoboxes boxes -data "$(/usr/bin/xxd -p ${ccData "layout"} | tr -d '\n')"
     killall -qu kaktus ControlCenter || true
+
+    # keep Wacom and Karabiner-Elements installed, but disable their launch-at-login agents/daemons
+    echo >&2 "disabling Wacom and Karabiner-Elements background services..."
+    uid="$(id -u -- kaktus)"
+    for agent in \
+      com.wacom.DataStoreMgr \
+      Wacom_IOManager \
+      com.wacom.wacomtablet \
+      org.pqrs.service.agent.Karabiner-Core-Service \
+      org.pqrs.service.agent.Karabiner-Menu \
+      org.pqrs.service.agent.Karabiner-MultitouchExtension \
+      org.pqrs.service.agent.Karabiner-NotificationWindow \
+      org.pqrs.service.agent.karabiner_console_user_server \
+      org.pqrs.service.agent.karabiner_session_monitor \
+      org.pqrs.service.agent.karabiner_grabber; do
+      launchctl disable "gui/$uid/$agent" 2>/dev/null || true
+      launchctl bootout "gui/$uid/$agent" 2>/dev/null || true
+    done
+    for daemon in \
+      com.wacom.UpdateHelper \
+      org.pqrs.service.daemon.Karabiner-Core-Service \
+      org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon \
+      org.pqrs.service.daemon.karabiner_grabber; do
+      launchctl disable "system/$daemon" 2>/dev/null || true
+      launchctl bootout "system/$daemon" 2>/dev/null || true
+    done
+    killall -qu kaktus TabletDriver WacomTabletDriver WacomTouchDriver UpgradeHelper || true
+
     # apply keyboard shortcuts (symbolichotkeys) without logging out
     ${asUser} /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
   '';
