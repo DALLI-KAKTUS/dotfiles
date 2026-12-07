@@ -81,7 +81,6 @@ _: {
 
       # Windows apps and games
       "Sikarugir-App/sikarugir/sikarugir"
-      "wine-stable" # disabled
       "steam"
       # "epic-games"
       # "mythic"
@@ -93,7 +92,6 @@ _: {
       "mas"
       "inetutils" # g-prefixed, so macOS's own ping, hostname and ifconfig stay
       "mole" # broken in nixpkgs
-      "winetricks" # goes with the Homebrew wine
       # Maxim SDK build libraries
       "libusb-compat"
       "libftdi"

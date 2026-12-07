@@ -71,12 +71,13 @@ safety net—review staged files before committing, and never force-add a secret
   Claude subscription.
 - **Other package sources:** OpenSCAD, `rar` and `gcc-arm-embedded` come
   from nixpkgs, not Homebrew. `home/packages.nix` builds `gds3xtrude` and SolidPython from pinned
-  PyPI sources in the Python 3.13 environment. Wine/Winetricks and some SDK libraries stay in
-  Homebrew intentionally. VS Code's listed extensions come from Home Manager; extensions added
+  PyPI sources in the Python 3.13 environment. Some SDK libraries stay in Homebrew
+  intentionally. VS Code's listed extensions come from Home Manager; extensions added
   inside VS Code remain local.
-- **Rosetta:** Everything declared here is native except Wine Stable and Sikarugir (Windows
-  x86 code). Outside the flake, STM32CubeMX, Anycubic Photon Workshop, ELEGOO SatelLite, the
-  Arduino AVR/mbed toolchains and some Steam games are Intel-only; check them before macOS 28.
+- **Rosetta:** Everything declared here is native except Sikarugir (Windows x86 code). Outside
+  the flake, Anycubic Photon Workshop, ELEGOO SatelLite, the Arduino AVR/mbed toolchains and some
+  Steam games are Intel-only; check them before macOS 28. Use ST's Mac-ARM installers for
+  STM32CubeMX (6.18 or later) and STM32CubeProgrammer.
 - **Existing duplicates:** Local Homebrew installs of tools already provided by Nix (such as
   CMake, PlatformIO and OpenJDK) are not listed a second time. Homebrew cleanup is disabled, so a
   switch does not uninstall local copies. Both the TigerVNC GUI cask and the CLI formula are
@@ -88,10 +89,10 @@ safety net—review staged files before committing, and never force-add a secret
 
 ### Disabled Homebrew casks on a fresh Mac
 
-`wine-stable`, `gstreamer-runtime` and `qutebrowser` are still listed because they are installed
+`gstreamer-runtime` and `qutebrowser` are still listed because they are installed
 on this Mac, but Homebrew disables their casks after Gatekeeper checks. A fresh `brew bundle` may
 stop on them. Temporarily omit those entries for the first switch, then obtain installers from
-trusted sources (WineHQ/Gcenx for Wine, gstreamer.freedesktop.org for GStreamer, and a verified
+trusted sources (gstreamer.freedesktop.org for GStreamer, and a verified
 qutebrowser upstream release or a trusted copy of the existing app). Do not disable Gatekeeper
 system-wide. `uvtools` is also disabled but is **not** in the cask list; install it separately if
 needed. This repo does not provide a reproducible fresh-Mac qutebrowser install.
@@ -113,7 +114,8 @@ needed. This repo does not provide a reproducible fresh-Mac qutebrowser install.
 
 The local vendor-installed apps without a verified package source in this flake include QuPath,
 Anycubic Photon Workshop, ELEGOO SatelLite, STM32CubeMX and
-STM32CubeProgrammer. Install these separately from their vendors. Home Manager exports
+STM32CubeProgrammer. Install these separately from their vendors (the Apple Silicon builds where
+they exist). Home Manager exports
 `STM32_PRG_PATH` for the existing STM32CubeProgrammer install path; it does not install the vendor
 suite. Game installations managed by Steam and other launchers are not restored by Nix.
 
