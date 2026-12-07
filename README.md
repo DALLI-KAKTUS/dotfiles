@@ -75,8 +75,8 @@ safety net—review staged files before committing, and never force-add a secret
   intentionally. VS Code's listed extensions come from Home Manager; extensions added
   inside VS Code remain local.
 - **Rosetta:** Everything declared here is native except Sikarugir (Windows x86 code). Outside
-  the flake, Anycubic Photon Workshop, ELEGOO SatelLite, the Arduino AVR/mbed toolchains and some
-  Steam games are Intel-only; check them before macOS 28. Use ST's Mac-ARM installers for
+  the flake, the Arduino AVR/mbed toolchains and some Steam games are Intel-only; check them
+  before macOS 28. Use ST's Mac-ARM installers for
   STM32CubeMX (6.18 or later) and STM32CubeProgrammer.
 - **No duplicates:** Tools provided by Nix are not also installed from Homebrew. Homebrew
   cleanup is disabled, so an ad-hoc `brew install` of such a tool stays and shadows the Nix copy
@@ -113,9 +113,9 @@ needed. This repo does not provide a reproducible fresh-Mac qutebrowser install.
    ignored by Git and is not a complete, reproducible installer archive.
 
 The local vendor-installed apps without a verified package source in this flake include QuPath,
-Anycubic Photon Workshop, ELEGOO SatelLite, STM32CubeMX and
-STM32CubeProgrammer. Install these separately from their vendors (the Apple Silicon builds where
-they exist). Home Manager exports
+CHITUBOX Basic (resin slicer for the Saturn 4 Ultra 16K and Photon Mono 4; the Homebrew cask is
+stuck at 1.4.1), STM32CubeMX and STM32CubeProgrammer. Install these separately from their vendors
+(the Apple Silicon builds where they exist). Home Manager exports
 `STM32_PRG_PATH` for the existing STM32CubeProgrammer install path; it does not install the vendor
 suite. Game installations managed by Steam and other launchers are not restored by Nix.
 
