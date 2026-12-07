@@ -13,8 +13,10 @@ Homebrew casks. The colour scheme is mostly Catppuccin Mocha.
 | `flake.nix`, `flake.lock` | Pinned nixpkgs, unstable, nix-darwin, Home Manager and nix-homebrew inputs; `macOS` host |
 | `darwin-settings.nix` | macOS defaults, fonts, Nix GC, Touch ID and Control Center activation |
 | `brew-pkgs.nix` | Homebrew taps, formulae, casks and App Store apps |
+| `home/codexbar.nix` | Enables Claude, Antigravity, OpenCode and Codex; uses `agy` for app-free Antigravity refresh and includes local OpenCode costs in Codex history without storing credentials in Nix |
 | `home/` | Home Manager packages, shell, editor and application settings |
 | `dotfiles/` | Sources for macOS preferences, wallpaper and initial app settings |
+| `dotfiles/desktop-fonts.nix` | Hash-pinned Audiowide, Megrim and Manrope (variable) fonts |
 | `secrets/` | Optional, local-only files; ignored by Git and never deployed by this flake |
 | `extraApps/` | Local, git-ignored installers and sources not managed by the flake |
 
@@ -25,9 +27,10 @@ App settings follow three patterns:
 - `system.defaults.CustomUserPreferences` manages Loop, Vorssaint, Duet, Finder and other macOS
   plist preferences. Control Center layout is applied by an activation script.
 - `home/apps.nix` **copies only missing files** for apps that rewrite their own settings:
-  Karabiner, KiCad, Inkscape, Thonny, Arduino IDE and Qalculate Qt. Subsequent in-app changes are
+  Karabiner, KiCad, Inkscape, Arduino IDE, Qalculate Qt, FreeCAD and OBS. Subsequent in-app changes are
   local; copy desired settings back into `dotfiles/apps/` (or `dotfiles/Karabiner/`) to keep them.
-  The CLI `qalc` settings are managed separately by Home Manager.
+  FreeCAD and OBS use curated seeds, not whole profiles, and do not restore project paths, macros,
+  streaming credentials or scenes. The CLI `qalc` settings are managed separately by Home Manager.
 
 ## Daily use
 
@@ -67,11 +70,17 @@ safety net—review staged files before committing, and never force-add a secret
   override for the macOS build, plus a hash-pinned Vim TUI plugin. Review the override and hashes
   when updating OpenCode; its CLI theme/plugin configuration is `~/.config/opencode/cli.json`.
   Sign in once with `opencode auth login claude-agent` if using the Claude subscription.
-- **Other package sources:** OpenSCAD, Pronterface (`printrun`), `rar` and `gcc-arm-embedded` come
+- **Other package sources:** OpenSCAD, `rar` and `gcc-arm-embedded` come
   from nixpkgs, not Homebrew. `home/packages.nix` builds `gds3xtrude` and SolidPython from pinned
   PyPI sources in the Python 3.13 environment. Wine/Winetricks and some SDK libraries stay in
   Homebrew intentionally. VS Code's listed extensions come from Home Manager; extensions added
   inside VS Code remain local.
+- **Existing duplicates:** Local Homebrew installs of tools already provided by Nix (such as
+  CMake, PlatformIO and OpenJDK) are not listed a second time. Homebrew cleanup is disabled, so a
+  switch does not uninstall local copies. Both the TigerVNC GUI cask and the CLI formula are
+  declared because they install different entry points.
+- **Power settings:** `darwin-settings.nix` uses `pmset` to keep the current 2-minute battery and
+  10-minute AC display sleep timeouts. It does not restore scheduled system wakes or hardware state.
 - **Launch and activation:** Home Manager starts Maccy, Vorssaint and WhatsApp at login; Loop
   starts itself. The wallpaper and Control Center/keyboard shortcuts are applied on activation.
 
@@ -100,6 +109,12 @@ needed. This repo does not provide a reproducible fresh-Mac qutebrowser install.
 5. Copy any needed `extraApps/` installers and sources from a trusted backup. That directory is
    ignored by Git and is not a complete, reproducible installer archive.
 
+The local vendor-installed apps without a verified package source in this flake include QuPath,
+Anycubic Photon Workshop, ELEGOO SatelLite, STM32CubeMX and
+STM32CubeProgrammer. Install these separately from their vendors. Home Manager exports
+`STM32_PRG_PATH` for the existing STM32CubeProgrammer install path; it does not install the vendor
+suite. Game installations managed by Steam and other launchers are not restored by Nix.
+
 After the switch, complete the steps macOS or third-party apps cannot do declaratively:
 
 - Grant Accessibility, Input Monitoring, Full Disk Access and App Management permissions where
@@ -108,5 +123,5 @@ After the switch, complete the steps macOS or third-party apps cannot do declara
   System Settings, then restart if requested.
 - Turn on FileVault, sign in to iCloud, set up Focus modes/notifications, add WireGuard tunnels
   and join Wi-Fi networks.
-- Install KiCad PCM plugins and personal libraries and sign in to launchers (Steam, Epic,
+- Install KiCad PCM plugins and personal libraries and sign in to launchers (Steam,
   CurseForge). Supply any disabled-cask apps and other `extraApps/` tools you need manually.
