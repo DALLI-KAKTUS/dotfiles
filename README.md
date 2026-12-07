@@ -74,6 +74,9 @@ safety net—review staged files before committing, and never force-add a secret
   PyPI sources in the Python 3.13 environment. Wine/Winetricks and some SDK libraries stay in
   Homebrew intentionally. VS Code's listed extensions come from Home Manager; extensions added
   inside VS Code remain local.
+- **Rosetta:** Everything declared here is native except Wine Stable and Sikarugir (Windows
+  x86 code). Outside the flake, STM32CubeMX, Anycubic Photon Workshop, ELEGOO SatelLite, the
+  Arduino AVR/mbed toolchains and some Steam games are Intel-only; check them before macOS 28.
 - **Existing duplicates:** Local Homebrew installs of tools already provided by Nix (such as
   CMake, PlatformIO and OpenJDK) are not listed a second time. Homebrew cleanup is disabled, so a
   switch does not uninstall local copies. Both the TigerVNC GUI cask and the CLI formula are

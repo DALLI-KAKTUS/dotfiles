@@ -70,7 +70,7 @@ in {
     esptool
 
     # GUI apps
-    openscad
+    openscad-unstable # current Manifold-based build; the 2021.01 release is years old
     rar
     mpv # qutebrowser's ,m plays the hinted link here
     obsidian
