@@ -3,7 +3,7 @@
   pkgs,
   ...
 }: let
-  # vim.opt values
+  # vim.opt values, set in initLua below
   opts = {
     expandtab = true;
     tabstop = 2;
@@ -13,10 +13,8 @@
     relativenumber = true;
     backup = false;
     swapfile = false;
-    # undo history survives closing the file (undotree is useful across sessions)
-    undofile = true;
-    # always reserve the sign column so gitsigns/diagnostics don't shift the text
-    signcolumn = "yes";
+    undofile = true; # undo history survives closing the file
+    signcolumn = "yes"; # signs don't shift the text
     autoread = true;
     spell = true;
     spelllang = "en";
@@ -38,15 +36,13 @@ in {
     viAlias = true;
     vimAlias = true;
     vimdiffAlias = true;
-    # defaults changed to false in home-manager 26.05, keep the providers
+    # off by default since home-manager 26.05
     withPython3 = true;
     withRuby = true;
 
     plugins = with pkgs.vimPlugins; [
       {
-        # Treesitter
-        # nvim-treesitter's main branch only ships parsers/queries,
-        # highlighting is started by neovim itself
+        # parsers and queries only; neovim starts the highlighting
         plugin = nvim-treesitter.withAllGrammars;
         type = "lua";
         config = ''
@@ -74,13 +70,11 @@ in {
         '';
       }
       {
-        # Alpha
-        plugin = alpha-nvim;
+        plugin = alpha-nvim; # start screen
         type = "lua";
         config = "require'alpha'.setup(require'alpha.themes.theta'.config)";
       }
       {
-        # Oil
         plugin = oil-nvim;
         type = "lua";
         config = ''
@@ -90,7 +84,6 @@ in {
         '';
       }
       {
-        # Flash
         plugin = flash-nvim;
         type = "lua";
         config = ''
@@ -102,7 +95,6 @@ in {
         '';
       }
       {
-        # Git Signs
         plugin = gitsigns-nvim;
         type = "lua";
         config = ''
@@ -112,14 +104,12 @@ in {
         '';
       }
       {
-        # Surround: same ys/ds/cs and visual S keys as vim-surround
-        # (set up after flash so visual S stays surround, like before)
+        # vim-surround keys; after flash, so visual S stays surround
         plugin = nvim-surround;
         type = "lua";
         config = ''require("nvim-surround").setup()'';
       }
       {
-        # Indent Blankline
         plugin = indent-blankline-nvim;
         type = "lua";
         config = ''
@@ -134,8 +124,7 @@ in {
           }
 
           local hooks = require "ibl.hooks"
-          -- create the highlight groups in the highlight setup hook, so they are reset
-          -- every time the colorscheme changes
+          -- in the setup hook, so the colours survive colorscheme changes
           hooks.register(hooks.type.HIGHLIGHT_SETUP, function()
              vim.api.nvim_set_hl(0, "RainbowRed", { fg = "#E06C75" })
              vim.api.nvim_set_hl(0, "RainbowYellow", { fg = "#E5C07B" })
@@ -150,7 +139,7 @@ in {
         '';
       }
       {
-        # Multiple Cursor (keys kept close to vim-visual-multi)
+        # keys close to vim-visual-multi
         plugin = multicursor-nvim;
         type = "lua";
         config = ''
@@ -179,7 +168,7 @@ in {
         '';
       }
       {
-        # LSP config (servers come from home.packages)
+        # servers come from home.packages
         plugin = nvim-lspconfig;
         type = "lua";
         config = ''
@@ -213,8 +202,7 @@ in {
         '';
       }
       {
-        # Completion
-        plugin = blink-cmp;
+        plugin = blink-cmp; # completion
         type = "lua";
         config = ''
           require("luasnip.loaders.from_vscode").lazy_load()
@@ -231,15 +219,13 @@ in {
         '';
       }
       luasnip
-      friendly-snippets # the vscode-style snippets luasnip loads above
+      friendly-snippets # loaded by luasnip above
       {
-        # Diffview
         plugin = diffview-nvim;
         type = "lua";
         config = ''require('diffview').setup({})'';
       }
       {
-        # Which key
         plugin = which-key-nvim;
         type = "lua";
         config = ''
@@ -250,8 +236,7 @@ in {
         '';
       }
       {
-        # UFO
-        plugin = nvim-ufo;
+        plugin = nvim-ufo; # folding
         type = "lua";
         config = ''
           vim.opt.foldcolumn = '1'
@@ -268,40 +253,33 @@ in {
         '';
       }
       {
-        # Undotree
         plugin = undotree;
         type = "lua";
         config = ''vim.keymap.set('n', '<leader>u', vim.cmd.UndotreeToggle)'';
       }
       {
-        # Bufferline
         plugin = bufferline-nvim;
         type = "lua";
         config = ''require('bufferline').setup({})'';
       }
       {
-        # Catppuccin
         plugin = catppuccin-nvim;
         type = "lua";
         config = ''vim.cmd.colorscheme "catppuccin-mocha"'';
       }
       {
-        # Conform
-        plugin = conform-nvim;
+        plugin = conform-nvim; # formatting
         type = "lua";
         config = ''
           require("conform").setup({
             formatters_by_ft = {
               lua = { "stylua" },
-              -- Conform will run multiple formatters sequentially
-              python = { "isort", "black" },
-              -- You can customize some of the format options for the filetype (:help conform.format)
+              python = { "isort", "black" }, -- both, in order
               rust = { "rustfmt", lsp_format = "fallback" },
-              -- Conform will run the first available formatter
               javascript = { "prettierd", "prettier", stop_after_first = true },
               nix = { "alejandra" },
             },
-            -- other filetypes fall back to the language server's formatter
+            -- other filetypes use the language server's formatter
             format_on_save = { timeout_ms = 1000, lsp_format = "fallback" },
           })
           vim.keymap.set({ "n", "x" }, "<leader>cf", function()
@@ -309,23 +287,17 @@ in {
           end, { desc = "Format buffer" })
         '';
       }
-      {
-        # tmux/nvim pane navigation with C-h/j/k/l
-        plugin = vim-tmux-navigator;
-        type = "lua";
-        config = "";
-      }
+      vim-tmux-navigator # C-h/j/k/l across tmux panes and nvim splits
       plenary-nvim
       {
-        # Neo-tree
         plugin = neo-tree-nvim;
         type = "lua";
         config = builtins.readFile ../dotfiles/nvim/lua/plugins/neo-tree.lua;
       }
     ];
 
-    # commenting: built-in gc / gcc (nvim >= 0.10)
-    # mkOrder 100 puts this before the plugin configs, which map <leader> keys
+    # before the plugin configs (mkOrder 100), since they map <leader> keys
+    # commenting is built in: gc / gcc
     initLua = lib.mkOrder 100 ''
       vim.g.mapleader = " "
       vim.keymap.set("n", "<Space>", "<Nop>")

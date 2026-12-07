@@ -6,10 +6,8 @@
   appSupport = "Library/Application Support";
   kicad = "Library/Preferences/kicad/10.0";
 
-  # These apps rewrite their settings while running, so a read-only symlink would break them.
-  # Each file is copied only when the target is missing: a new Mac gets these values and
-  # later changes in the app stay local. Re-export into dotfiles/apps to keep them.
-  # History, window state, project paths and secrets are stripped from the copies in the repo.
+  # Apps that rewrite their own settings: each file is copied only if it is missing, so later
+  # in-app changes stay local (copy them back into dotfiles/ to keep them).
   seeds = {
     ".config/karabiner/karabiner.json" = ../dotfiles/Karabiner/karabiner.json;
     ".config/qalculate/qalculate-qt.cfg" = ../dotfiles/apps/qalculate/qalculate-qt.cfg;
@@ -26,31 +24,33 @@
     "${kicad}/colors/catppuccin-mocha.json" = ../dotfiles/apps/kicad/colors/catppuccin-mocha.json;
     "${kicad}/colors/user.json" = ../dotfiles/apps/kicad/colors/user.json;
   };
+  seedFile = target: source: let
+    dest = ''"$HOME"/${lib.escapeShellArg target}'';
+  in ''
+    if [ ! -e ${dest} ]; then
+      mkdir -p "$(dirname ${dest})"
+      cp ${source} ${dest}
+      chmod u+w ${dest}
+    fi
+  '';
+  seedScript = pkgs.writeShellScript "seed-app-settings" (lib.concatStrings (lib.mapAttrsToList seedFile seeds));
 
-  seedScript = pkgs.writeShellScript "seed-app-settings" (lib.concatStrings (lib.mapAttrsToList (target: source: let
-      dest = ''"$HOME"/${lib.escapeShellArg target}'';
-    in ''
-      if [ ! -e ${dest} ]; then
-        mkdir -p "$(dirname ${dest})"
-        cp ${source} ${dest}
-        chmod u+w ${dest}
-      fi
-    '')
-    seeds));
+  desktoppr = "${pkgs.desktoppr}/bin/desktoppr";
+  wallpaper = ../dotfiles/wallpaper.png;
 in {
   home.activation = {
     seedAppSettings = lib.hm.dag.entryAfter ["writeBoundary"] ''
       run ${seedScript}
     '';
-    # desktop picture; only touched when it differs, failures (no GUI session) are ignored
+    # only when it differs; fails without a GUI session, which is ignored
     wallpaper = lib.hm.dag.entryAfter ["writeBoundary"] ''
-      if [ "$(${pkgs.desktoppr}/bin/desktoppr 2>/dev/null | head -1)" != "${../dotfiles/wallpaper.png}" ]; then
-        run ${pkgs.desktoppr}/bin/desktoppr ${../dotfiles/wallpaper.png} || true
+      if [ "$(${desktoppr} 2>/dev/null | head -1)" != "${wallpaper}" ]; then
+        run ${desktoppr} ${wallpaper} || true
       fi
     '';
   };
 
-  # opened at login (Loop starts itself through its own launchAtLogin setting)
+  # opened at login; Loop starts itself
   launchd.agents = lib.genAttrs ["CodexBar" "Maccy" "Vorssaint" "WhatsApp"] (app: {
     enable = true;
     config = {

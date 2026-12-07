@@ -16,18 +16,19 @@ _: {
   ];
 
   xdg.enable = true;
+  programs.home-manager.enable = true;
+
   home = {
-    # aliases
+    stateVersion = "24.11"; # don't change
     shellAliases = {
       ".." = "cd ..";
       ":q" = "exit";
-      "re" = "sudo darwin-rebuild switch --flake ~/Documents/nix#macOS";
+      re = "sudo darwin-rebuild switch --flake ~/Documents/nix#macOS";
     };
     sessionVariables = {
       EDITOR = "nvim";
+      # vendor install, not managed by this flake
       STM32_PRG_PATH = "/Applications/STMicroelectronics/STM32Cube/STM32CubeProgrammer/STM32CubeProgrammer.app/Contents/MacOs/bin";
     };
-    stateVersion = "24.11";
   };
-  programs.home-manager.enable = true; # Let Home Manager install and manage itself.
 }

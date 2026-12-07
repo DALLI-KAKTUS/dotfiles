@@ -1,16 +1,40 @@
-{pkgs, ...}: let
-  # Control Center layout is JSON stored inside plist data values, which CustomUserPreferences can't write
+{
+  lib,
+  pkgs,
+  ...
+}: let
+  user = "kaktus";
+  asUser = ''launchctl asuser "$(id -u -- ${user})" sudo --user=${user} --'';
+  # Control Center layout is JSON inside plist data values, written as minified JSON
   ccData = name:
     pkgs.writeText "controlcenter-${name}.json"
-    (builtins.toJSON (builtins.fromJSON (builtins.readFile (./dotfiles/controlcenter + "/${name}.json"))));
-  asUser = ''launchctl asuser "$(id -u -- kaktus)" sudo --user=kaktus --'';
+    (builtins.toJSON (lib.importJSON ./dotfiles/controlcenter/${name}.json));
+  # Wacom and Karabiner-Elements stay installed, but their background services are off
+  userAgents = [
+    "com.wacom.DataStoreMgr"
+    "Wacom_IOManager"
+    "com.wacom.wacomtablet"
+    "org.pqrs.service.agent.Karabiner-Core-Service"
+    "org.pqrs.service.agent.Karabiner-Menu"
+    "org.pqrs.service.agent.Karabiner-MultitouchExtension"
+    "org.pqrs.service.agent.Karabiner-NotificationWindow"
+    "org.pqrs.service.agent.karabiner_console_user_server"
+    "org.pqrs.service.agent.karabiner_session_monitor"
+    "org.pqrs.service.agent.karabiner_grabber"
+  ];
+  systemDaemons = [
+    "com.wacom.UpdateHelper"
+    "org.pqrs.service.daemon.Karabiner-Core-Service"
+    "org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon"
+    "org.pqrs.service.daemon.karabiner_grabber"
+  ];
 in {
   nix = {
     settings = {
       experimental-features = ["nix-command" "flakes"];
       extra-platforms = ["x86_64-darwin" "aarch64-darwin"];
     };
-    # weekly cleanup: delete generations older than 14 days, then optimise the store
+    # Sundays 03:00: delete generations older than 14 days
     gc = {
       automatic = true;
       interval = {
@@ -23,21 +47,23 @@ in {
     optimise.automatic = true;
   };
   nixpkgs.config.allowUnfree = true;
-  # kitty and nvim use Victor Mono; qutebrowser uses all three
+
+  # Victor Mono for kitty and nvim; qutebrowser uses Inter and Source Serif too
   fonts.packages = with pkgs; [
     nerd-fonts.victor-mono
     inter
     source-serif
     (callPackage ./dotfiles/desktop-fonts.nix {})
   ];
+
   programs.zsh = {
     enable = true;
-    # home-manager's zsh runs compinit; a second one in /etc/zshrc doubled the startup time
-    enableGlobalCompInit = false;
+    enableGlobalCompInit = false; # home-manager runs compinit; twice doubled startup time
   };
+
   security.pam.services.sudo_local = {
     touchIdAuth = true;
-    reattach = true; # Touch ID for sudo inside tmux too
+    reattach = true; # Touch ID inside tmux too
   };
 
   networking = {
@@ -52,15 +78,10 @@ in {
     };
   };
 
-  # Keep separate display timeouts for battery and the charger.
-  system.activationScripts.power.text = ''
-    /usr/bin/pmset -b displaysleep 2 lessbright 1 womp 0
-    /usr/bin/pmset -c displaysleep 10 womp 1
-    /usr/bin/pmset -a sleep 1 disksleep 10 lowpowermode 0 powernap 1 ttyskeepawake 1 tcpkeepalive 1
-  '';
-
   system = {
-    primaryUser = "kaktus";
+    primaryUser = user;
+    stateVersion = 5; # don't change
+
     defaults = {
       dock = {
         orientation = "bottom";
@@ -79,10 +100,9 @@ in {
         show-recents = false;
         showAppExposeGestureEnabled = true;
         showMissionControlGestureEnabled = true;
-        expose-group-apps = false; # mission control: don't group windows by app
-
+        expose-group-apps = false; # Mission Control: don't group windows by app
         # hot corners
-        wvous-bl-corner = 11; # launchpad
+        wvous-bl-corner = 11; # Launchpad
         wvous-br-corner = 14; # Quick Note
         wvous-tl-corner = 4; # Desktop
         wvous-tr-corner = 12; # Notification Center
@@ -95,6 +115,7 @@ in {
         ];
         persistent-others = [];
       };
+
       NSGlobalDomain = {
         KeyRepeat = 2;
         InitialKeyRepeat = 15;
@@ -109,11 +130,11 @@ in {
         AppleMetricUnits = 1;
         AppleTemperatureUnit = "Celsius";
         "com.apple.trackpad.scaling" = 1.5; # tracking speed
+        "com.apple.trackpad.forceClick" = true;
+        "com.apple.swipescrolldirection" = true;
         "com.apple.sound.beep.volume" = 0.6074452;
         "com.apple.springing.enabled" = true;
         "com.apple.springing.delay" = 0.49960827827453613;
-        "com.apple.swipescrolldirection" = true;
-        "com.apple.trackpad.forceClick" = true;
         AppleEnableMouseSwipeNavigateWithScrolls = true;
         AppleScrollerPagingBehavior = false;
         AppleReduceDesktopTinting = false;
@@ -141,7 +162,7 @@ in {
       finder = {
         AppleShowAllExtensions = true;
         AppleShowAllFiles = true;
-        FXDefaultSearchScope = "SCcf";
+        FXDefaultSearchScope = "SCcf"; # search the current folder
         FXPreferredViewStyle = "icnv";
         NewWindowTarget = "Recents";
         ShowExternalHardDrivesOnDesktop = true;
@@ -153,7 +174,7 @@ in {
       };
       controlcenter = {
         BatteryShowPercentage = true;
-        Sound = false; # hide sound icon in menu bar
+        Sound = false; # no sound icon in the menu bar
       };
       ActivityMonitor = {
         IconType = 0;
@@ -162,7 +183,7 @@ in {
       };
       spaces.spans-displays = false;
       WindowManager = {
-        GloballyEnabled = true; # stage manager
+        GloballyEnabled = true; # Stage Manager
         StageManagerHideWidgets = false;
         EnableTiledWindowMargins = true;
         AppWindowGroupingBehavior = true; # show all windows of an app at once
@@ -170,7 +191,6 @@ in {
         HideDesktop = false;
         StandardHideWidgets = false;
       };
-
       trackpad = {
         Dragging = true;
         Clicking = true;
@@ -187,8 +207,8 @@ in {
         TrackpadRotate = true;
         TrackpadTwoFingerDoubleTapGesture = true;
         TrackpadTwoFingerFromRightEdgeSwipeGesture = 3;
+        # three finger drag; three finger swipes and taps are off
         TrackpadThreeFingerDrag = true;
-        # three finger swipes are taken by three finger drag
         TrackpadThreeFingerHorizSwipeGesture = 0;
         TrackpadThreeFingerVertSwipeGesture = 0;
         TrackpadThreeFingerTapGesture = 0;
@@ -197,55 +217,48 @@ in {
         SecondClickThreshold = 0;
       };
 
-      # settings without a dedicated nix-darwin option
+      # settings without a nix-darwin option
       CustomUserPreferences = {
         NSGlobalDomain = {
-          AppleActionOnDoubleClick = "Maximize"; # double click title bar
+          AppleActionOnDoubleClick = "Maximize"; # double click on a title bar
           "com.apple.scrollwheel.scaling" = 0.3125;
           "com.apple.trackpad.scrolling" = 0.3125;
-          # orange accent & highlight color
+          # orange accent and highlight, liquid glass tint
           AppleAccentColor = 1;
           AppleHighlightColor = "1.000000 0.874510 0.701961 Orange";
-          NSGlassTintAmount = 0.4119107; # liquid glass tint
-          # language & region
+          NSGlassTintAmount = 0.4119107;
+          # language and region
           AppleLanguages = ["en-TR" "tr-TR"];
           AppleLocale = "en_TR";
-          AppleFirstWeekday.gregorian = 2; # monday
+          AppleFirstWeekday.gregorian = 2; # Monday
         };
-        # keyboard: only Turkish Q
-        "com.apple.HIToolbox" = {
+        # keyboard: Turkish Q only
+        "com.apple.HIToolbox" = let
+          turkishQ = {
+            InputSourceKind = "Keyboard Layout";
+            "KeyboardLayout ID" = -35;
+            "KeyboardLayout Name" = "Turkish-QWERTY";
+          };
+          inputMethod = id: {
+            InputSourceKind = "Non Keyboard Input Method";
+            "Bundle ID" = id;
+          };
+        in {
           AppleEnabledInputSources = [
-            {
-              InputSourceKind = "Non Keyboard Input Method";
-              "Bundle ID" = "com.apple.CharacterPaletteIM";
-            }
-            {
-              InputSourceKind = "Non Keyboard Input Method";
-              "Bundle ID" = "com.apple.PressAndHold";
-            }
-            {
-              InputSourceKind = "Keyboard Layout";
-              "KeyboardLayout ID" = -35;
-              "KeyboardLayout Name" = "Turkish-QWERTY";
-            }
-            {
-              InputSourceKind = "Non Keyboard Input Method";
-              "Bundle ID" = "com.apple.inputmethod.ironwood";
-            }
+            (inputMethod "com.apple.CharacterPaletteIM")
+            (inputMethod "com.apple.PressAndHold")
+            turkishQ
+            (inputMethod "com.apple.inputmethod.ironwood")
           ];
           AppleSelectedInputSources = [
-            {
-              InputSourceKind = "Non Keyboard Input Method";
-              "Bundle ID" = "com.apple.PressAndHold";
-            }
-            {
-              InputSourceKind = "Keyboard Layout";
-              "KeyboardLayout ID" = -35;
-              "KeyboardLayout Name" = "Turkish-QWERTY";
-            }
+            (inputMethod "com.apple.PressAndHold")
+            turkishQ
           ];
         };
-        # menu bar: Control Center items shown and their order (distance from the right edge)
+        # input source menu hidden
+        "com.apple.TextInputMenu".visible = false;
+        "com.apple.TextInputMenuAgent"."NSStatusItem VisibleCC Item-0" = false;
+        # menu bar items and their order (distance from the right edge)
         "com.apple.controlcenter" = {
           RemoteLiveActivitiesEnabled = true;
           "NSStatusItem Visible BentoBox" = true;
@@ -262,9 +275,8 @@ in {
           "NSStatusItem Preferred Position KeyboardBrightness" = 430.0;
           "NSStatusItem Preferred Position Shortcuts" = 455.0;
         };
-        # Control Center modules: 2 = show in menu bar, 8/24 = don't show
-        # (Sound and BatteryShowPercentage are set with system.defaults.controlcenter above)
-        "~kaktus/Library/Preferences/ByHost/com.apple.controlcenter" = {
+        # Control Center modules: 2 = shown in the menu bar, 8/24 = hidden
+        "~${user}/Library/Preferences/ByHost/com.apple.controlcenter" = {
           AccessibilityShortcuts = 4;
           AirDrop = 8;
           Battery = 6;
@@ -286,16 +298,12 @@ in {
           Weather = 8;
           WiFi = 2;
         };
-        # input source menu hidden from the menu bar
-        "com.apple.TextInputMenu".visible = false;
-        "com.apple.TextInputMenuAgent"."NSStatusItem VisibleCC Item-0" = false;
         # screen saver after 5 minutes
-        "~kaktus/Library/Preferences/ByHost/com.apple.screensaver" = {
+        "~${user}/Library/Preferences/ByHost/com.apple.screensaver" = {
           idleTime = 300;
           showClock = true;
         };
-        # don't reopen windows when logging back in
-        "com.apple.loginwindow".TALLogoutSavesState = false;
+        "com.apple.loginwindow".TALLogoutSavesState = false; # don't reopen windows at login
         "com.apple.screencapture" = {
           showsClicks = true;
           style = "selection";
@@ -303,10 +311,6 @@ in {
           target-screenrecording = "file";
         };
         "com.apple.AdLib".allowApplePersonalizedAdvertising = false;
-        "com.MrKai77.Loop" = import ./dotfiles/loop.nix;
-        "com.vorssaint.utils" = import ./dotfiles/vorssaint.nix;
-        "com.kairos.duetMac" = import ./dotfiles/duet.nix;
-        "com.apple.finder" = import ./dotfiles/finder-views.nix;
         "com.apple.dock" = {
           springboard-rows = 5;
           wvous-bl-modifier = 0;
@@ -314,14 +318,9 @@ in {
           wvous-tl-modifier = 0;
           wvous-tr-modifier = 0;
         };
-        "org.hammerspoon.Hammerspoon" = {
-          MJShowMenuIconKey = true;
-          SUAutomaticallyUpdate = false;
-          SUEnableAutomaticChecks = false;
-          SUSendProfileInfo = false;
-        };
+        "com.apple.finder" = import ./dotfiles/finder-views.nix;
         "com.apple.symbolichotkeys".AppleSymbolicHotKeys = import ./dotfiles/symbolichotkeys.nix;
-        # Siri and Apple Intelligence: off (keep dictation enabled)
+        # Siri and Apple Intelligence off, dictation on
         "com.apple.assistant.support" = {
           "Assistant Enabled" = false;
           "Dictation Enabled" = true;
@@ -338,47 +337,47 @@ in {
           "956611024" = false;
           auto_opt_in = false;
         };
+        # apps
+        "com.MrKai77.Loop" = import ./dotfiles/loop.nix;
+        "com.vorssaint.utils" = import ./dotfiles/vorssaint.nix;
+        "com.kairos.duetMac" = import ./dotfiles/duet.nix;
+        "org.hammerspoon.Hammerspoon" = {
+          MJShowMenuIconKey = true;
+          SUAutomaticallyUpdate = false;
+          SUEnableAutomaticChecks = false;
+          SUSendProfileInfo = false;
+        };
       };
     };
+
+    activationScripts = {
+      # pmset, because nix-darwin's power options can't tell battery from charger
+      power.text = ''
+        /usr/bin/pmset -b displaysleep 2 lessbright 1 womp 0
+        /usr/bin/pmset -c displaysleep 10 womp 1
+        /usr/bin/pmset -a sleep 1 disksleep 10 lowpowermode 0 powernap 1 ttyskeepawake 1 tcpkeepalive 1
+      '';
+      postActivation.text = ''
+        echo >&2 "control center layout..."
+        ${asUser} defaults write com.apple.controlcenter ControlCenterDisplayableChronoControlsProviderConfiguration -data "$(/usr/bin/xxd -p ${ccData "controls"} | tr -d '\n')"
+        ${asUser} defaults -currentHost write com.apple.controlcenter.bentoboxes boxes -data "$(/usr/bin/xxd -p ${ccData "layout"} | tr -d '\n')"
+        killall -qu ${user} ControlCenter || true
+
+        echo >&2 "disabling Wacom and Karabiner-Elements background services..."
+        uid="$(id -u -- ${user})"
+        for agent in ${toString userAgents}; do
+          launchctl disable "gui/$uid/$agent" 2>/dev/null || true
+          launchctl bootout "gui/$uid/$agent" 2>/dev/null || true
+        done
+        for daemon in ${toString systemDaemons}; do
+          launchctl disable "system/$daemon" 2>/dev/null || true
+          launchctl bootout "system/$daemon" 2>/dev/null || true
+        done
+        killall -qu ${user} TabletDriver WacomTabletDriver WacomTouchDriver UpgradeHelper || true
+
+        # apply keyboard shortcuts without logging out
+        ${asUser} /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
+      '';
+    };
   };
-  # Control Center modules, their sizes and order (dotfiles/controlcenter/layout.json)
-  # and the controls added to it (controls.json); ControlCenter is restarted to load them
-  system.activationScripts.postActivation.text = ''
-    echo >&2 "control center layout..."
-    ${asUser} defaults write com.apple.controlcenter ControlCenterDisplayableChronoControlsProviderConfiguration -data "$(/usr/bin/xxd -p ${ccData "controls"} | tr -d '\n')"
-    ${asUser} defaults -currentHost write com.apple.controlcenter.bentoboxes boxes -data "$(/usr/bin/xxd -p ${ccData "layout"} | tr -d '\n')"
-    killall -qu kaktus ControlCenter || true
-
-    # keep Wacom and Karabiner-Elements installed, but disable their launch-at-login agents/daemons
-    echo >&2 "disabling Wacom and Karabiner-Elements background services..."
-    uid="$(id -u -- kaktus)"
-    for agent in \
-      com.wacom.DataStoreMgr \
-      Wacom_IOManager \
-      com.wacom.wacomtablet \
-      org.pqrs.service.agent.Karabiner-Core-Service \
-      org.pqrs.service.agent.Karabiner-Menu \
-      org.pqrs.service.agent.Karabiner-MultitouchExtension \
-      org.pqrs.service.agent.Karabiner-NotificationWindow \
-      org.pqrs.service.agent.karabiner_console_user_server \
-      org.pqrs.service.agent.karabiner_session_monitor \
-      org.pqrs.service.agent.karabiner_grabber; do
-      launchctl disable "gui/$uid/$agent" 2>/dev/null || true
-      launchctl bootout "gui/$uid/$agent" 2>/dev/null || true
-    done
-    for daemon in \
-      com.wacom.UpdateHelper \
-      org.pqrs.service.daemon.Karabiner-Core-Service \
-      org.pqrs.service.daemon.Karabiner-VirtualHIDDevice-Daemon \
-      org.pqrs.service.daemon.karabiner_grabber; do
-      launchctl disable "system/$daemon" 2>/dev/null || true
-      launchctl bootout "system/$daemon" 2>/dev/null || true
-    done
-    killall -qu kaktus TabletDriver WacomTabletDriver WacomTouchDriver UpgradeHelper || true
-
-    # apply keyboard shortcuts (symbolichotkeys) without logging out
-    ${asUser} /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
-  '';
-  # backwards compat; don't change
-  system.stateVersion = 5;
 }

@@ -1,5 +1,5 @@
 {pkgs, ...}: {
-  # used for PlatformIO; extensions installed from inside VS Code are kept next to these
+  # for PlatformIO; extensions installed inside VS Code are kept alongside these
   programs.vscode = {
     enable = true;
     profiles.default.extensions = with pkgs.vscode-extensions; [

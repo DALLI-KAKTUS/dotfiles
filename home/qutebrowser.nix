@@ -31,8 +31,7 @@ _: let
 in {
   programs.qutebrowser = {
     enable = true;
-    # The app comes from Homebrew; Home Manager still manages its configuration.
-    package = null;
+    package = null; # the app is the Homebrew cask
     loadAutoconfig = false;
     searchEngines = {
       "DEFAULT" = "https://google.com/search?q={}";
@@ -182,7 +181,7 @@ in {
       url.default_page = "https://start.duckduckgo.com/";
       window.hide_decoration = false;
     };
-    # dict values can't be expressed through settings
+    # settings would split these dicts into separate keys
     extraConfig = ''
       c.hints.padding = {'top': 2, 'bottom': 2, 'left': 2, 'right': 2}
       c.statusbar.padding = {'top': 5, 'bottom': 5, 'left': 5, 'right': 5}

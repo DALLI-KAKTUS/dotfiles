@@ -11,20 +11,18 @@
       enableCompletion = true;
       autosuggestion.enable = true;
       syntaxHighlighting.enable = true;
-      # `re` doesn't upgrade Homebrew packages or App Store apps (see brew-pkgs.nix); zsh-only
-      # since nushell aliases can't chain commands. `;` so one failed cask doesn't skip mas.
+      # upgrade Homebrew packages and App Store apps; `;` so a failed cask doesn't skip mas
+      # (zsh only: nushell aliases can't chain commands)
       shellAliases.reup = "brew update && brew upgrade --greedy; mas upgrade";
       profileExtra = ''
         eval "$(/opt/homebrew/bin/brew shellenv)"
       '';
-      # compinit has to run before fzf-tab is sourced
       completionInit = ''
         zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
         # fzf-tab replaces the completion menu
         zstyle ':completion:*' menu no
         autoload -Uz compinit && compinit
       '';
-
       plugins = [
         {
           name = "vi-mode";
@@ -33,11 +31,9 @@
         }
       ];
       initContent = lib.mkMerge [
-        # zsh-vi-mode resets key bindings when it initializes; doing that while it is
-        # sourced (instead of on the first prompt) keeps fzf's Ctrl-R and the bindings below
+        # init vi-mode while it is sourced, so it doesn't reset fzf's Ctrl-R and the bindings below
         (lib.mkOrder 550 "ZVM_INIT_MODE=sourcing")
-        # fzf-tab goes right after compinit (570) and before autosuggestions (700),
-        # which wraps widgets fzf-tab needs to see first
+        # fzf-tab: after compinit (570), before autosuggestions (700) wraps its widgets
         (lib.mkOrder 575 "source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh")
         ''
           # up/down arrow: search history for lines starting with what's typed
@@ -56,21 +52,39 @@
         ''
       ];
     };
-    fzf = {
+
+    nushell = {
       enable = true;
-      enableZshIntegration = true;
+      loadSessionVariables = true; # new 26.11 default; stateVersion 24.11 would keep it off
+      settings = {
+        show_banner = false;
+        completions = {
+          case_sensitive = false;
+          quick = true; # auto-select the only completion
+          partial = true; # fill in the common prefix
+          algorithm = "fuzzy";
+          # the completer itself comes from carapace below
+          external = {
+            enable = true;
+            max_results = 100;
+          };
+        };
+      };
     };
+    # completions for nushell; zsh uses fzf-tab
+    carapace = {
+      enable = true;
+      enableZshIntegration = false;
+    };
+
+    fzf.enable = true;
     eza = {
       enable = true;
       icons = "always";
-      enableZshIntegration = true;
     };
     zoxide = {
       enable = true;
-      enableZshIntegration = true;
-      options = [
-        "--cmd cd"
-      ];
+      options = ["--cmd cd"];
     };
     direnv = {
       enable = true;
@@ -78,38 +92,10 @@
     };
     starship = {
       enable = true;
-      # Configuration written to ~/.config/starship.toml
-      settings = {
-        character = {
-          success_symbol = "[🌵➜](bold green)";
-          error_symbol = "[🌶️ ➜](bold red)";
-        };
+      settings.character = {
+        success_symbol = "[🌵➜](bold green)";
+        error_symbol = "[🌶️ ➜](bold red)";
       };
-    };
-    nushell = {
-      enable = true;
-      # load home.sessionVariables like zsh does (26.11 default; stateVersion still means false)
-      loadSessionVariables = true;
-      # the external completer comes from carapace's nushell integration below; it only sets
-      # one when none is set, so don't define completions.external.completer here
-      settings = {
-        show_banner = false;
-        completions = {
-          case_sensitive = false;
-          quick = true; # auto-select the only completion
-          partial = true; # fill in the common prefix
-          algorithm = "fuzzy"; # prefix or fuzzy
-          external = {
-            enable = true; # also look in $env.PATH for suggestions
-            max_results = 100; # lower is faster but may omit options
-          };
-        };
-      };
-    };
-    # completions for nushell only; zsh uses its own completion system with fzf-tab
-    carapace = {
-      enable = true;
-      enableZshIntegration = false;
     };
     lazygit.enable = true;
     yazi = {

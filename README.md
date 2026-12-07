@@ -38,7 +38,7 @@ App settings follow three patterns:
 re                # sudo darwin-rebuild switch --flake ~/Documents/nix#macOS
 nix fmt           # format Nix files
 nix flake update  # update pinned inputs, including the Homebrew executable
-brew upgrade      # upgrade installed Homebrew formulae/casks; re does not auto-upgrade them
+reup              # upgrade Homebrew formulae/casks and App Store apps; re does not
 ```
 
 `nix-homebrew` supplies Homebrew itself and migrates an existing `/opt/homebrew` installation.
@@ -58,18 +58,19 @@ safety net—review staged files before committing, and never force-add a secret
   settings with `programs.qutebrowser.package = null`. Its `,m` shortcut uses Nix's `mpv`.
   On this Mac qutebrowser is installed and works. A fresh Mac needs a separate, trusted app
   installer: Homebrew currently disables this cask, and the nixpkgs package is not used here.
-- **Claude Code:** The `claude-code` cask supplies the CLI; Home Manager manages its read-only
-  settings with `package = null`. Change `home/claude-code.nix` rather than settings in the app.
+- **Claude Code:** The `claude-code` cask supplies the CLI (`package = null`). With
+  `mutableSettings`, the values in `home/claude-code.nix` are merged into a writable
+  `~/.claude/settings.json` on every switch; other settings changed in the app are kept.
 - **KiCad / KiKit:** KiCad comes from a Homebrew cask. `home/apps.nix` seeds its versioned `10.0`
   preferences only if missing; keep personal libraries and PCM plugins separately. The `kikit`
   wrapper in `home/packages.nix` uses KiCad's bundled Python at `/Applications/KiCad/KiCad.app`
   and installs KiKit to that Python's user site on first use (requires network access). If KiCad
   changes its bundled Python path or major preferences version, update these paths. The KiKit
   PCM plugin must also be installed from inside KiCad.
-- **OpenCode:** `home/opencode.nix` uses unstable nixpkgs with a local `node_modules` hash/CA
-  override for the macOS build, plus a hash-pinned Vim TUI plugin. Review the override and hashes
-  when updating OpenCode; its CLI theme/plugin configuration is `~/.config/opencode/cli.json`.
-  Sign in once with `opencode auth login claude-agent` if using the Claude subscription.
+- **OpenCode:** `home/opencode.nix` uses the unstable nixpkgs package from the binary cache and
+  a hash-pinned Vim TUI plugin; theme and plugin go to `~/.config/opencode/cli.json` through
+  `programs.opencode.cli`. Sign in once with `opencode auth login claude-agent` if using the
+  Claude subscription.
 - **Other package sources:** OpenSCAD, `rar` and `gcc-arm-embedded` come
   from nixpkgs, not Homebrew. `home/packages.nix` builds `gds3xtrude` and SolidPython from pinned
   PyPI sources in the Python 3.13 environment. Wine/Winetricks and some SDK libraries stay in
@@ -81,7 +82,7 @@ safety net—review staged files before committing, and never force-add a secret
   declared because they install different entry points.
 - **Power settings:** `darwin-settings.nix` uses `pmset` to keep the current 2-minute battery and
   10-minute AC display sleep timeouts. It does not restore scheduled system wakes or hardware state.
-- **Launch and activation:** Home Manager starts Maccy, Vorssaint and WhatsApp at login; Loop
+- **Launch and activation:** Home Manager starts CodexBar, Maccy, Vorssaint and WhatsApp at login; Loop
   starts itself. The wallpaper and Control Center/keyboard shortcuts are applied on activation.
 
 ### Disabled Homebrew casks on a fresh Mac

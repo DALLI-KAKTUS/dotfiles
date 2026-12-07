@@ -2,7 +2,7 @@
   fetchurl,
   runCommand,
 }: let
-  # Fetch just these families, not the entire Google Fonts repository.
+  # only these families; nixpkgs' google-fonts would download the whole ~1 GB repository
   base = "https://raw.githubusercontent.com/google/fonts/5174b3333331c966c38f4355d50b03ca1c1df2f9/ofl";
   font = family: file: hash: licenseHash: {
     inherit family file;

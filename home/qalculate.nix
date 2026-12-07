@@ -1,12 +1,11 @@
 _: {
-  # qalc (CLI) settings; the Qt app keeps its own file, seeded from home/apps.nix
+  # qalc (CLI) only; the Qt app's file is seeded in home/apps.nix
   programs.qalculate = {
     enable = true;
     settings = {
       General = {
-        # read-only file, so qalc must not try to save into it
+        # the file is read-only, so qalc must not save into it
         save_config = 0;
-        # read-only file, so qalc must not try to save into it
         save_mode_on_exit = 0;
         save_definitions_on_exit = 1;
         clear_history_on_exit = 0;
