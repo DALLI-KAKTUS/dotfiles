@@ -3,8 +3,7 @@
   pkgs-unstable,
   ...
 }: let
-  # Favorites shown in the model picker. The TUI keeps them in a mutable state file together
-  # with recents and variants, so they are merged in on every switch (see the activation below).
+  # model picker favorites, merged into the TUI's state file (see the activation below)
   favoriteModels = [
     {
       providerID = "anthropic";
@@ -28,9 +27,7 @@
     }
   ];
 
-  # Vim keys (opencode has no vim mode of its own). The tarball is built here from a
-  # hash-pinned source so opencode doesn't download the plugin at runtime; to update,
-  # change version and hash. v2 support is experimental in the plugin.
+  # vim keys plugin, packed from a pinned source so opencode doesn't download it at runtime
   vimcodeVersion = "0.19.2";
   vimcode =
     pkgs-unstable.runCommand "vimcode-${vimcodeVersion}.tgz" {
@@ -49,24 +46,18 @@
 in {
   programs.opencode = {
     enable = true;
-    # The Darwin build comes from the binary cache. If a bump makes it build locally again
-    # (node_modules hash mismatch, Bun certificate errors in the sandbox), check
-    #   nix build --dry-run nixpkgs/nixos-unstable#opencode
-    # and wait for it to say "will be fetched", or override node_modules' outputHash/preBuild.
+    # unstable for newer releases; if it starts building locally, wait for the binary cache
     package = pkgs-unstable.opencode;
     settings = {
       autoupdate = false;
-      # Claude subscription: the built-in claude-agent provider that uses the Claude Code login
-      # (once: `opencode auth login claude-agent`)
+      # Claude subscription via the Claude Code login (once: `opencode auth login claude-agent`)
       model = "claude-agent/sonnet";
-      # Fable doesn't work on the subscription ("requires usage credits")
+      # Fable needs usage credits, which the subscription doesn't have
       providers.claude-agent.models = {
         fable.disabled = true;
         claude-fable-5.disabled = true;
       };
-      # GPT-6.2 is on models.dev but the service's catalog refresh often fails (DNS errors in
-      # the log), leaving the stale build-time catalog. Define the models here so they always
-      # show up; remove once the openai catalog lists them by default.
+      # GPT-6.2 is often missing from the stale catalog; remove once it is listed by default
       providers.openai.models = let
         gpt62 = name: {
           inherit name;
@@ -90,17 +81,22 @@ in {
         "gpt-6.2-sol" = gpt62 "GPT-6.2 Sol";
         "gpt-6.2-astra" = gpt62 "GPT-6.2 Astra";
       };
-      # Compact 1M-context models at ~200k instead of the default ~850k, since every step
-      # resends the whole context. A buffer larger than a model's window is ignored, so
-      # 200k-window models keep the default 15%.
+      # compact 1M-context models at ~200k; smaller models keep the default
       compaction.buffer = 800000;
+    };
+    cli = {
+      theme.name = "catppuccin";
+      plugins = [
+        {
+          package = "vimcode@file:${vimcode}";
+          options.updateCheck = false;
+        }
+      ];
     };
   };
 
-  # Adds each favorite from the list above once. The ones already seeded are recorded in
-  # nix-seeded-favorites.json, so a favorite removed in the TUI stays removed and favorites
-  # added in the TUI are kept. A new entry in the list is added on the next switch.
-  # Only `favorite` is touched; `recent` and `variant` in the same file are left alone.
+  # Each favorite is added once and recorded in nix-seeded-favorites.json, so favorites
+  # removed or added in the TUI stay that way. Only `favorite` in model.json is touched.
   home.activation.opencodeFavorites = lib.hm.dag.entryAfter ["writeBoundary"] ''
     if [ -z "''${DRY_RUN:-}" ]; then
       dir="$HOME/.local/state/opencode"
@@ -125,15 +121,4 @@ in {
       fi
     fi
   '';
-
-  # v2 loads plugins from cli.json; the home-manager module has no option for it
-  xdg.configFile."opencode/cli.json".text = builtins.toJSON {
-    theme.name = "catppuccin";
-    plugins = [
-      {
-        package = "vimcode@file:${vimcode}";
-        options.updateCheck = false;
-      }
-    ];
-  };
 }

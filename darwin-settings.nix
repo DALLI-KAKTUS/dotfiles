@@ -113,6 +113,19 @@ in {
         "com.apple.springing.enabled" = true;
         "com.apple.springing.delay" = 0.49960827827453613;
         "com.apple.swipescrolldirection" = true;
+        "com.apple.trackpad.forceClick" = true;
+        AppleEnableMouseSwipeNavigateWithScrolls = true;
+        AppleScrollerPagingBehavior = false;
+        AppleReduceDesktopTinting = false;
+      };
+      ".GlobalPreferences" = {
+        "com.apple.mouse.scaling" = 1.5;
+        "com.apple.sound.beep.sound" = "/System/Library/Sounds/Tink.aiff";
+      };
+      # no .DS_Store on network and USB drives
+      desktopservices = {
+        DSDontWriteNetworkStores = true;
+        DSDontWriteUSBStores = true;
       };
       hitoolbox.AppleFnUsageType = "Change Input Source"; # globe key
       menuExtraClock = {
@@ -188,18 +201,12 @@ in {
       CustomUserPreferences = {
         NSGlobalDomain = {
           AppleActionOnDoubleClick = "Maximize"; # double click title bar
-          "com.apple.mouse.scaling" = 1.5;
           "com.apple.scrollwheel.scaling" = 0.3125;
           "com.apple.trackpad.scrolling" = 0.3125;
-          "com.apple.trackpad.forceClick" = true;
-          AppleEnableMouseSwipeNavigateWithScrolls = true;
-          AppleScrollerPagingBehavior = false;
-          AppleReduceDesktopTinting = false;
           # orange accent & highlight color
           AppleAccentColor = 1;
           AppleHighlightColor = "1.000000 0.874510 0.701961 Orange";
           NSGlassTintAmount = 0.4119107; # liquid glass tint
-          "com.apple.sound.beep.sound" = "/System/Library/Sounds/Tink.aiff";
           # language & region
           AppleLanguages = ["en-TR" "tr-TR"];
           AppleLocale = "en_TR";
@@ -289,11 +296,6 @@ in {
         };
         # don't reopen windows when logging back in
         "com.apple.loginwindow".TALLogoutSavesState = false;
-        "com.apple.desktopservices" = {
-          # no .DS_Store on network and USB drives
-          DSDontWriteNetworkStores = true;
-          DSDontWriteUSBStores = true;
-        };
         "com.apple.screencapture" = {
           showsClicks = true;
           style = "selection";
@@ -304,13 +306,7 @@ in {
         "com.MrKai77.Loop" = import ./dotfiles/loop.nix;
         "com.vorssaint.utils" = import ./dotfiles/vorssaint.nix;
         "com.kairos.duetMac" = import ./dotfiles/duet.nix;
-        "com.apple.finder" =
-          (import ./dotfiles/finder-views.nix)
-          // {
-            FXArrangeGroupViewBy = "Name";
-            FXPreferredGroupBy = "Date Added";
-            ShowSidebar = true;
-          };
+        "com.apple.finder" = import ./dotfiles/finder-views.nix;
         "com.apple.dock" = {
           springboard-rows = 5;
           wvous-bl-modifier = 0;
@@ -343,9 +339,6 @@ in {
           auto_opt_in = false;
         };
       };
-    };
-    keyboard = {
-      enableKeyMapping = true;
     };
   };
   # Control Center modules, their sizes and order (dotfiles/controlcenter/layout.json)

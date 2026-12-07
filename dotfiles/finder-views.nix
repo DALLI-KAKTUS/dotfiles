@@ -1,6 +1,6 @@
 # Finder view options, sidebar and preview sizes, exported from the running Finder
 {
-  FXPreferredViewStyle = "icnv";
+  ShowSidebar = true;
   FXPreferredGroupBy = "Date Added";
   FXArrangeGroupViewBy = "Name";
   FK_ArrangeBy = "None";

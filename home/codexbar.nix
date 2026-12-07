@@ -1,6 +1,11 @@
-{lib, pkgs, ...}: let
-  # Only the UI choices below are imported; existing refresh and cost settings stay intact.
-  preferencesFile = (pkgs.formats.json {}).generate "codexbar-preferences.json" {
+{
+  lib,
+  pkgs,
+  ...
+}: let
+  codexbar = "/opt/homebrew/bin/codexbar";
+  # UI preferences only; refresh and cost settings are left alone
+  preferences = (pkgs.formats.json {}).generate "codexbar-preferences.json" {
     version = 1;
     preferences = {
       mergeIcons = true;
@@ -11,51 +16,32 @@
     };
   };
 in {
-  # CodexBar owns its writable config.json, which can contain API keys and cookies.
-  # Set only non-secret provider toggles here; never put credentials in the Nix store.
-  home.activation.codexbarProviders = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    # A user preference, not a credential. Enables device-local OpenAI-backed
-    # OpenCode cost rows under Codex; it does not alter Codex subscription quotas.
-    run /usr/bin/defaults write com.steipete.codexbar openCodeLocalHistoryEnabled -bool true
-    # Open the compact four-provider overview instead of the last provider card.
-    run /usr/bin/defaults write com.steipete.codexbar mergedMenuLastSelectedWasOverview -bool true
-    if [ -x /opt/homebrew/bin/codexbar ]; then
-      run /opt/homebrew/bin/codexbar config enable --provider claude
-      run /opt/homebrew/bin/codexbar config enable --provider antigravity
-      # Prefer the signed-in agy CLI so the desktop app need not remain open.
-      run /opt/homebrew/bin/codexbar config set-source --provider antigravity --source cli
-      run /opt/homebrew/bin/codexbar config disable --provider openai
-      run /opt/homebrew/bin/codexbar config enable --provider opencode
-      run /opt/homebrew/bin/codexbar config enable --provider codex
-      run /opt/homebrew/bin/codexbar config preferences import --file ${preferencesFile}
+  targets.darwin.defaults."com.steipete.codexbar" = {
+    openCodeLocalHistoryEnabled = true; # local OpenCode costs under Codex
+    mergedMenuLastSelectedWasOverview = true; # open the overview, not the last card
+  };
 
-      # Overview follows the provider order in CodexBar's writable config, not
-      # mergedOverviewSelectedProviders. Move OpenCode after Antigravity while
-      # retaining each entire provider object (including its local credentials).
+  # config.json is app-owned and holds credentials, so it is edited in place, never generated
+  home.activation.codexbarProviders = lib.hm.dag.entryAfter ["writeBoundary"] ''
+    if [ -x ${codexbar} ]; then
+      for p in claude antigravity opencode codex; do
+        run ${codexbar} config enable --provider "$p"
+      done
+      run ${codexbar} config disable --provider openai
+      # agy CLI refreshes Antigravity without the desktop app
+      run ${codexbar} config set-source --provider antigravity --source cli
+      run ${codexbar} config preferences import --file ${preferences}
+
+      # the overview follows the provider order in config.json: put OpenCode after Antigravity
       config="$HOME/.config/codexbar/config.json"
       if [ -f "$config" ]; then
-        tmp=$(mktemp "$HOME/.config/codexbar/.config.json.XXXXXX")
-        chmod 600 "$tmp"
-        if ${pkgs.jq}/bin/jq '
-          .providers |= (
-            (map(.id) | index("opencode")) as $openCode
-            | (map(.id) | index("antigravity")) as $antigravity
-            | if $openCode != null and $antigravity != null and $openCode < $antigravity then
-                . as $providers
-                | .[$openCode] = $providers[$antigravity]
-                | .[$antigravity] = $providers[$openCode]
-              else . end
-          )
-        ' "$config" > "$tmp"; then
-          if ! cmp -s "$config" "$tmp"; then
-            run mv -f "$tmp" "$config"
-          else
-            run rm "$tmp"
-          fi
-        else
-          run rm "$tmp"
-          exit 1
-        fi
+        tmp=$(mktemp "$config.XXXXXX")
+        ${pkgs.jq}/bin/jq '.providers |= (
+          (map(.id) | index("opencode")) as $o
+          | (map(.id) | index("antigravity")) as $a
+          | if $o and $a and $o < $a then .[$o] as $x | .[$o] = .[$a] | .[$a] = $x else . end
+        )' "$config" > "$tmp" || { rm -f "$tmp"; exit 1; }
+        if cmp -s "$config" "$tmp"; then rm "$tmp"; else run mv -f "$tmp" "$config"; fi
       fi
     fi
   '';
