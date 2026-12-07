@@ -27,16 +27,16 @@ _: {
       "vorssaint"
       "obs"
       "arduino-ide"
-      "thonny"
+      # "thonny"
       "macfuse"
       "pacifist"
       "wine-stable" # disabled by Homebrew, still installed; see README
       "steam"
       "discord"
-      "epic-games"
+      # "epic-games"
       "vlc"
       "gstreamer-runtime" # disabled by Homebrew, still installed; see README
-      "processing"
+      # "processing"
       "bambu-studio"
       "kicad"
       # "ra3xdh/qucs-s/qucs-s@nightly"
@@ -56,19 +56,25 @@ _: {
       # "chatgpt"
       "claude"
       "claude-code"
+      "codex" # Codex CLI supplies the login and usage source for CodexBar
+      "codexbar"
+      "antigravity" # Google Antigravity 2 (agent orchestration)
+      # "antigravity-ide"
+      "antigravity-cli" # quota refresh without the desktop app via agy
       # "vmware-fusion"
       # "autodesk-fusion"
       "chirp"
       # system tools
       "maccy"
+      "hammerspoon"
       "karabiner-elements"
       "wacom-tablet"
-      "raspberry-pi-imager"
+      # "raspberry-pi-imager"
       "tigervnc"
       # games / launchers
       "curseforge"
       "minecraft"
-      "mythic"
+      # "mythic"
       # "uvtools" # disabled by homebrew (fails Gatekeeper), still installed
       "duet" # second display
     ];
@@ -87,13 +93,15 @@ _: {
       "hidapi"
       "libusb"
       "pkgconf"
+      "libtiff" # also installed explicitly for its TIFF command-line utilities
+      "tiger-vnc" # CLI tools; the cask above provides TigerVNC.app
       "furkankly/tap/zoetrope"
     ];
     masApps = {
       "whatsapp" = 310633997;
       "plash" = 1494023538;
       "pipifier" = 1160374471;
-      "meshtastic" = 1586432531;
+      # "meshtastic" = 1586432531;
       "wireguard" = 1451685025;
       "microsoft-word" = 462054704;
       "keynote" = 409183694;

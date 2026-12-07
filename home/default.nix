@@ -9,6 +9,7 @@ _: {
     ./opencode.nix
     ./apps.nix
     ./claude-code.nix
+    ./codexbar.nix
     ./qutebrowser.nix
     ./qalculate.nix
     ./vscode.nix
@@ -24,6 +25,7 @@ _: {
     };
     sessionVariables = {
       EDITOR = "nvim";
+      STM32_PRG_PATH = "/Applications/STMicroelectronics/STM32Cube/STM32CubeProgrammer/STM32CubeProgrammer.app/Contents/MacOs/bin";
     };
     stateVersion = "24.11";
   };
