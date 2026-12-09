@@ -26,7 +26,6 @@ _: {
       "hammerspoon"
       "karabiner-elements"
       "wacom-tablet"
-      "keyboardcleantool"
       "macfuse"
       "pacifist"
       "tigervnc"
