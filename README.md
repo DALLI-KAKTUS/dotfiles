@@ -13,7 +13,6 @@ Homebrew casks. The colour scheme is mostly Catppuccin Mocha.
 | `flake.nix`, `flake.lock` | Pinned nixpkgs, unstable, nix-darwin, Home Manager and nix-homebrew inputs; `macOS` host |
 | `darwin-settings.nix` | macOS defaults, fonts, Nix GC, Touch ID and Control Center activation |
 | `brew-pkgs.nix` | Homebrew taps, formulae, casks and App Store apps |
-| `home/codexbar.nix` | Enables Claude, Antigravity, OpenCode and Codex; uses `agy` for app-free Antigravity refresh and includes local OpenCode costs in Codex history without storing credentials in Nix |
 | `home/` | Home Manager packages, shell, editor and application settings |
 | `dotfiles/` | Sources for macOS preferences, wallpaper and initial app settings |
 | `dotfiles/desktop-fonts.nix` | Hash-pinned Audiowide, Megrim and Manrope (variable) fonts |
@@ -84,7 +83,7 @@ safety net—review staged files before committing, and never force-add a secret
   the CLI formula are declared because they install different entry points.
 - **Power settings:** `darwin-settings.nix` uses `pmset` to keep the current 2-minute battery and
   10-minute AC display sleep timeouts. It does not restore scheduled system wakes or hardware state.
-- **Launch and activation:** Home Manager starts CodexBar, Maccy, Vorssaint and WhatsApp at login; Loop
+- **Launch and activation:** Home Manager starts Vorssaint and WhatsApp at login; Loop
   starts itself. The wallpaper and Control Center/keyboard shortcuts are applied on activation.
 
 ### Disabled Homebrew casks on a fresh Mac
@@ -122,7 +121,7 @@ suite. Game installations managed by Steam and other launchers are not restored 
 After the switch, complete the steps macOS or third-party apps cannot do declaratively:
 
 - Grant Accessibility, Input Monitoring, Full Disk Access and App Management permissions where
-  prompted for kitty, Karabiner, Loop, Maccy and Vorssaint. Kitty is ad-hoc signed, so permissions
+  prompted for kitty, Karabiner, Loop and Vorssaint. Kitty is ad-hoc signed, so permissions
   may need to be granted again after updates. Approve Karabiner-Elements and macFUSE extensions in
   System Settings, then restart if requested.
 - Turn on FileVault, sign in to iCloud, set up Focus modes/notifications, add WireGuard tunnels

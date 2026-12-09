@@ -23,7 +23,6 @@ _: {
       # system tools
       "loop"
       "vorssaint"
-      "maccy"
       "hammerspoon"
       "karabiner-elements"
       "wacom-tablet"
@@ -42,8 +41,7 @@ _: {
       # AI tools
       "claude"
       "claude-code"
-      "codex" # login and usage source for CodexBar
-      "codexbar"
+      "codex"
       "antigravity"
       "antigravity-cli" # agy, quota refresh without the desktop app
       # "antigravity-ide"
