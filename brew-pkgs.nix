@@ -39,9 +39,9 @@ _: {
       # AI tools
       "claude"
       "claude-code"
-      "codex"
+      "codex" # OpenAI coding agent for the terminal
       "antigravity"
-      "antigravity-cli" # agy, quota refresh without the desktop app
+      "antigravity-cli" # agy, Antigravity in the terminal
       # "antigravity-ide"
       # "chatgpt"
 
