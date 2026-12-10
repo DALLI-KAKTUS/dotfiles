@@ -26,8 +26,8 @@ App settings follow three patterns:
 - `system.defaults.CustomUserPreferences` manages Loop, Vorssaint, Duet, Finder and other macOS
   plist preferences. Control Center layout is applied by an activation script.
 - `home/apps.nix` **copies only missing files** for apps that rewrite their own settings:
-  Karabiner, KiCad, Inkscape, Arduino IDE, Qalculate Qt, FreeCAD and OBS. Subsequent in-app changes are
-  local; copy desired settings back into `dotfiles/apps/` (or `dotfiles/Karabiner/`) to keep them.
+  KiCad, Inkscape, Arduino IDE, Qalculate Qt, FreeCAD and OBS. Subsequent in-app changes are
+  local; copy desired settings back into `dotfiles/apps/` to keep them.
   FreeCAD and OBS use curated seeds, not whole profiles, and do not restore project paths, macros,
   streaming credentials or scenes. The CLI `qalc` settings are managed separately by Home Manager.
 
@@ -121,8 +121,8 @@ suite. Game installations managed by Steam and other launchers are not restored 
 After the switch, complete the steps macOS or third-party apps cannot do declaratively:
 
 - Grant Accessibility, Input Monitoring, Full Disk Access and App Management permissions where
-  prompted for kitty, Karabiner, Loop and Vorssaint. Kitty is ad-hoc signed, so permissions
-  may need to be granted again after updates. Approve Karabiner-Elements and macFUSE extensions in
+  prompted for kitty, Loop and Vorssaint. Kitty is ad-hoc signed, so permissions
+  may need to be granted again after updates. Approve the macFUSE extension in
   System Settings, then restart if requested.
 - Turn on FileVault, sign in to iCloud, set up Focus modes/notifications, add WireGuard tunnels
   and join Wi-Fi networks.

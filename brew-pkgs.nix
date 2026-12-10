@@ -24,7 +24,6 @@ _: {
       "loop"
       "vorssaint"
       "hammerspoon"
-      "karabiner-elements"
       "wacom-tablet"
       "macfuse"
       "pacifist"

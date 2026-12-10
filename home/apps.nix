@@ -9,7 +9,6 @@
   # Apps that rewrite their own settings: each file is copied only if it is missing, so later
   # in-app changes stay local (copy them back into dotfiles/ to keep them).
   seeds = {
-    ".config/karabiner/karabiner.json" = ../dotfiles/Karabiner/karabiner.json;
     ".config/qalculate/qalculate-qt.cfg" = ../dotfiles/apps/qalculate/qalculate-qt.cfg;
     ".arduinoIDE/settings.json" = ../dotfiles/apps/arduino/settings.json;
     ".arduinoIDE/arduino-cli.yaml" = ../dotfiles/apps/arduino/arduino-cli.yaml;
