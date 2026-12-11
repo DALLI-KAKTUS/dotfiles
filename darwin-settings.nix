@@ -357,14 +357,17 @@ in {
 
         echo >&2 "disabling Wacom and WireGuard login services..."
         uid="$(id -u -- ${user})"
-        for agent in ${toString userAgents}; do
-          launchctl disable "gui/$uid/$agent" 2>/dev/null || true
-          launchctl bootout "gui/$uid/$agent" 2>/dev/null || true
-        done
-        for daemon in ${toString systemDaemons}; do
-          launchctl disable "system/$daemon" 2>/dev/null || true
-          launchctl bootout "system/$daemon" 2>/dev/null || true
-        done
+        # one pair of lines per label, so a one-item list is not a one-pass loop (shellcheck SC2043)
+        ${lib.concatMapStrings (agent: ''
+            launchctl disable "gui/$uid/${agent}" 2>/dev/null || true
+            launchctl bootout "gui/$uid/${agent}" 2>/dev/null || true
+          '')
+          userAgents}
+        ${lib.concatMapStrings (daemon: ''
+            launchctl disable "system/${daemon}" 2>/dev/null || true
+            launchctl bootout "system/${daemon}" 2>/dev/null || true
+          '')
+          systemDaemons}
         killall -qu ${user} TabletDriver WacomTabletDriver WacomTouchDriver UpgradeHelper || true
 
         # apply keyboard shortcuts without logging out

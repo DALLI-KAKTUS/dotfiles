@@ -17,6 +17,10 @@ _: {
         name = "furkankly/tap";
         trusted = true;
       }
+      {
+        name = "saffsanity/sill";
+        trusted = true;
+      }
     ];
     # "disabled" = Homebrew disabled the cask, the app is still installed here (see README)
     casks = [
@@ -29,6 +33,7 @@ _: {
       "pacifist"
       "tigervnc"
       "duet" # second display
+      "saffsanity/sill/sill" # streams Mac windows to an iPhone or iPad
       # "raspberry-pi-imager"
 
       # browsers and communication
