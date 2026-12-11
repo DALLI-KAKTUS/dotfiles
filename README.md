@@ -53,10 +53,6 @@ safety net—review staged files before committing, and never force-add a secret
 
 ## Packages and exceptions
 
-- **qutebrowser:** The app is the installed Homebrew cask; `home/qutebrowser.nix` manages its
-  settings with `programs.qutebrowser.package = null`. Its `,m` shortcut uses Nix's `mpv`.
-  On this Mac qutebrowser is installed and works. A fresh Mac needs a separate, trusted app
-  installer: Homebrew currently disables this cask, and the nixpkgs package is not used here.
 - **Claude Code:** The `claude-code` cask supplies the CLI (`package = null`). With
   `mutableSettings`, the values in `home/claude-code.nix` are merged into a writable
   `~/.claude/settings.json` on every switch; other settings changed in the app are kept.
@@ -86,28 +82,32 @@ safety net—review staged files before committing, and never force-add a secret
 - **Launch and activation:** Home Manager starts Vorssaint and WhatsApp at login; Loop
   starts itself. The wallpaper and Control Center/keyboard shortcuts are applied on activation.
 
-### Disabled Homebrew casks on a fresh Mac
+### Apps outside automatic installation
 
-`gstreamer-runtime` and `qutebrowser` are still listed because they are installed
-on this Mac, but Homebrew disables their casks after Gatekeeper checks. A fresh `brew bundle` may
-stop on them. Temporarily omit those entries for the first switch, then obtain installers from
-trusted sources (gstreamer.freedesktop.org for GStreamer, and a verified
-qutebrowser upstream release or a trusted copy of the existing app). Do not disable Gatekeeper
-system-wide. `uvtools` is also disabled but is **not** in the cask list; install it separately if
-needed. This repo does not provide a reproducible fresh-Mac qutebrowser install.
+`qutebrowser` and the standalone `gstreamer-runtime` are no longer installed by this flake;
+the qutebrowser Home Manager module was removed too. This does not affect GStreamer copies
+bundled inside other applications. `uvtools` is also outside the cask list. Cleanup is set
+to `none`: manually installed apps are not removed on switch. Use verified vendor installers
+where needed; do not bypass Gatekeeper.
 
 ## Setting up a new Mac
 
-1. Install the Command Line Tools and Rosetta: `xcode-select --install` and
-   `softwareupdate --install-rosetta --agree-to-license`. Install Nix with flakes enabled.
+1. Install the Command Line Tools (`xcode-select --install`) and Nix with flakes enabled.
+   Install Rosetta on macOS 27 or earlier only if you need it for Intel software.
 2. Clone this repo to `~/Documents/nix` under the `kaktus` account. Sign in to the App Store
-   before activating, otherwise `masApps` may fail. Temporarily omit disabled casks as above.
+   before activating, otherwise `masApps` may fail.
 3. Restore private data from a trusted backup, **never from this public repo**: the required SSH
    keys and `known_hosts` to `~/.ssh/` with appropriate private-key permissions; VNC passwords to
    `~/.vnc/`; and any other local-only secret files. Verify the backup independently; this repo
    cannot restore these values.
-4. First switch: `sudo nix run nix-darwin -- switch --flake ~/Documents/nix#macOS`. Subsequent
-   switches use `re`. `nix-homebrew` installs Homebrew itself on a fresh Mac.
+4. Validate the locked configuration, then apply it (no changes to the live system until `switch`):
+
+   ```sh
+   nix build --no-link "$HOME/Documents/nix#darwinConfigurations.macOS.system"
+   sudo nix run --inputs-from "$HOME/Documents/nix" darwin -- switch --flake "$HOME/Documents/nix#macOS"
+   ```
+
+   Subsequent switches use `re`. `nix-homebrew` installs Homebrew itself on a fresh Mac.
 5. Copy any needed `extraApps/` installers and sources from a trusted backup. That directory is
    ignored by Git and is not a complete, reproducible installer archive.
 
@@ -126,5 +126,14 @@ After the switch, complete the steps macOS or third-party apps cannot do declara
   System Settings, then restart if requested.
 - Turn on FileVault, sign in to iCloud, set up Focus modes/notifications, add WireGuard tunnels
   and join Wi-Fi networks.
-- Install KiCad PCM plugins and personal libraries and sign in to Steam. Supply any
-  disabled-cask apps and other `extraApps/` tools you need manually.
+- Install KiCad PCM plugins and personal libraries, sign in to Steam, and install any
+  `extraApps/` tools you need manually.
+
+### macOS 28 readiness
+
+[Apple](https://developer.apple.com/news/?id=w5ngl9k2) limits general-purpose Rosetta to macOS 27;
+the exception for some older games is not a guarantee for Sikarugir or any particular title.
+Before upgrading, verify native Arduino toolchains and vendor apps you rely on. Test the same
+flake on a separate macOS 28 installation: a successful Nix build does not test Homebrew/App
+Store installs, permissions/extensions, Control Center defaults, or hardware. Keep a working
+macOS 27 fallback until the required apps and devices pass.

@@ -5,7 +5,7 @@ _: {
     onActivation = {
       autoUpdate = false;
       upgrade = false;
-      # cleanup = "uninstall";
+      cleanup = "none"; # keep manually installed apps, including the exceptions in README
     };
     # third-party taps must be trusted, or brew bundle refuses their packages
     taps = [
@@ -22,7 +22,7 @@ _: {
         trusted = true;
       }
     ];
-    # "disabled" = Homebrew disabled the cask, the app is still installed here (see README)
+    # Gatekeeper-disabled casks are excluded so fresh installs don't fail on them (see README).
     casks = [
       # system tools
       "loop"
@@ -38,7 +38,6 @@ _: {
 
       # browsers and communication
       "google-chrome"
-      "qutebrowser" # disabled
       "discord"
 
       # AI tools
@@ -76,7 +75,6 @@ _: {
       # media and office
       "obs"
       "vlc"
-      "gstreamer-runtime" # disabled
       "libreoffice"
       # "kdenlive"
 

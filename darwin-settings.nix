@@ -40,7 +40,7 @@ in {
   };
   nixpkgs.config.allowUnfree = true;
 
-  # Victor Mono for kitty and nvim; qutebrowser uses Inter and Source Serif too
+  # Victor Mono for kitty and nvim
   fonts.packages = with pkgs; [
     nerd-fonts.victor-mono
     inter

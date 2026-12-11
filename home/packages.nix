@@ -78,7 +78,7 @@ in {
     # GUI apps
     openscadCurrent # openscad-unstable (Manifold-based); the 2021.01 release is years old
     rar
-    mpv # qutebrowser's ,m plays the hinted link here
+    mpv
     obsidian
     qalculate-qt
     logisim-evolution

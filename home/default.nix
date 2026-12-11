@@ -9,7 +9,6 @@ _: {
     ./opencode.nix
     ./apps.nix
     ./claude-code.nix
-    ./qutebrowser.nix
     ./qalculate.nix
     ./vscode.nix
   ];
