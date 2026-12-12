@@ -128,6 +128,15 @@
   vpsMetadataFile = pkgs.writeText "herdr-vps-metadata.json" (builtins.toJSON vpsSshMetadata);
   herdrAppSettingsJson = builtins.toJSON herdrAppSettings;
   herdrCoreMachinesJson = builtins.toJSON herdrCoreMachines;
+  herdrHcSkillDir = ../dotfiles/skills/herdr-hc;
+
+  # Community pixel-art Office layout (herdr.dev/layouts/zuccs/herdr-office-layout--office)
+  herdrOfficeLayout = pkgs.fetchFromGitHub {
+    owner = "zuccs";
+    repo = "herdr-office-layout";
+    rev = "773ff6c059f86450027448e22d15ffe5ad9c2ab9";
+    hash = "sha256-idheZvqRquh4pY9aRorjl4g6kOMve0YQHYZf3lXcJ0s=";
+  };
 
   herdrApplyConfig = pkgs.writeShellScript "herdr-apply-config" ''
     set -eu
@@ -201,11 +210,25 @@
     fi
   '';
 in {
-  xdg.configFile."herdr-app/themes/catppuccin-mocha.json".text =
-    builtins.toJSON catppuccinMochaTheme;
+  xdg.configFile = {
+    "herdr-app/themes/catppuccin-mocha.json".text = builtins.toJSON catppuccinMochaTheme;
+    "herdr-app/layouts/office.json".source = "${herdrOfficeLayout}/office/layouts/office.json";
+    "herdr-app/layouts/office.svg".source = "${herdrOfficeLayout}/office/layouts/office.svg";
+    "herdr-app/mods/office".source = "${herdrOfficeLayout}/office/mods/office";
+    "opencode/skills/herdr-hc".source = herdrHcSkillDir;
+  };
 
   home = {
     packages = [herdr];
+
+    # Install the Herdr Core (`hc`) orchestration skill for all Mac AI agents.
+    file = {
+      ".gemini/config/skills/herdr-hc".source = herdrHcSkillDir;
+      ".claude/skills/herdr-hc".source = herdrHcSkillDir;
+      ".codex/skills/herdr-hc".source = herdrHcSkillDir;
+      ".hermes/skills/herdr-hc".source = herdrHcSkillDir;
+      ".agents/skills/herdr-hc".source = herdrHcSkillDir;
+    };
 
     activation.herdrConfig = lib.hm.dag.entryAfter ["writeBoundary"] ''
       if [ -z "''${DRY_RUN:-}" ]; then

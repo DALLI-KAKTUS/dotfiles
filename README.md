@@ -61,13 +61,17 @@ safety net—review staged files before committing, and never force-add a secret
     include), ensures `~/Documents/Workspace` exists, configures `services.syncthing` (syncing
     `~/Documents/Workspace` with the VPS), and adds `claude-vps` / `codex-vps` aliases.
   - `home/herdr.nix` installs a hash-pinned `herdr` TUI binary, writes the Catppuccin Mocha theme
-    (`~/.config/herdr-app/themes/catppuccin-mocha.json`), and merges `Herdr.app` settings
+    (`~/.config/herdr-app/themes/catppuccin-mocha.json`), installs the hash-pinned `office` layout
+    and mod (`zuccs/herdr-office-layout` into `~/.config/herdr-app/{layouts,mods}`), and merges `Herdr.app` settings
     (`~/.config/herdr-app/settings.json`), `herdr-core` machines
     (`~/.local/state/herdr-core/default/machines.json`), TUI settings
     (`~/.config/herdr/config.toml`), and the saved `VPS` TUI endpoint
     (`~/.local/state/herdr/client/endpoints.json`) into writable state on activation. `Herdr.app`
     itself comes from the `herdr-app` cask in `brew-pkgs.nix` (on first launch, Herdr also installs
     its `herdr-agent-state` hooks for Hermes, Claude Code and Codex and its `~/.local/bin/{hc,herdr-core,herdr-app}` shims).
+    It also links the declarative `herdr-hc` skill (`dotfiles/skills/herdr-hc/`) into Antigravity
+    (`~/.gemini/config/skills`), Claude Code (`~/.claude/skills`), Codex (`~/.codex/skills`),
+    OpenCode (`~/.config/opencode/skills`), Mac Hermes (`~/.hermes/skills`), and `~/.agents/skills`.
   - `home/hermes.nix` uses the official `hermes-agent` flake (`v0.23.1`) and
     `homeManagerModules.default` (`programs.hermes-agent` + `services.hermes-agent`) to install
     Hermes Agent directly from Nix, enable the official `claude-subscription-directsdk-experimental`
