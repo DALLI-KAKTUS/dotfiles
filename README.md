@@ -115,8 +115,8 @@ The local vendor-installed apps without a verified package source in this flake 
 CHITUBOX Basic (resin slicer for the Saturn 4 Ultra 16K and Photon Mono 4; the Homebrew cask is
 stuck at 1.4.1), STM32CubeMX and STM32CubeProgrammer. Install these separately from their vendors
 (the Apple Silicon builds where they exist). Home Manager exports
-`STM32_PRG_PATH` for the existing STM32CubeProgrammer install path; it does not install the vendor
-suite. Game installations managed by Steam and other launchers are not restored by Nix.
+`STM32_PRG_PATH` for STM32CubeProgrammer's CLI tools in `~/STM32CubeProgrammer.app` (where ST's
+installer puts it); it does not install the vendor suite. Game installations managed by Steam and other launchers are not restored by Nix.
 
 After the switch, complete the steps macOS or third-party apps cannot do declaratively:
 

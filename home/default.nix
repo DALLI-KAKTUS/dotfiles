@@ -25,8 +25,8 @@ _: {
     };
     sessionVariables = {
       EDITOR = "nvim";
-      # vendor install, not managed by this flake
-      STM32_PRG_PATH = "/Applications/STMicroelectronics/STM32Cube/STM32CubeProgrammer/STM32CubeProgrammer.app/Contents/MacOs/bin";
+      # vendor install (ST's installer puts it in the home folder), not managed by this flake
+      STM32_PRG_PATH = "/Users/kaktus/STM32CubeProgrammer.app/Contents/Resources/bin";
     };
   };
 }
