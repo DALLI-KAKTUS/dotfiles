@@ -112,8 +112,15 @@
   monitorShowPower = false;
   monitorShowSystem = false;
   notchAccessoriesEnabled = true;
+  notchAgentsCodexProfiles = "[{\"name\":\"Default\",\"id\":\"DC4101D6-0687-47DD-9D12-D83119C863F8\",\"directory\":\"\\/Users\\/kaktus\\/.codex\"}]";
+  notchAgentsCopilot = false;
+  notchAgentsCursor = false;
   notchAgentsEnabled = true;
+  notchAgentsFinishMinimum = 0;
+  notchAgentsLimitDisplay = "remaining";
+  notchAgentsLimitFocus = "mostUsed";
   notchAgentsPeriod = "week";
+  notchAgentsReadout = "tokens";
   notchAppPanel = false;
   notchCalendarEnabled = true;
   notchClipboardWindow = true;
@@ -121,6 +128,7 @@
   notchCloseOnPointerExit = true;
   notchCustomHeight = 269.046875;
   notchCustomWidth = 360.0;
+  notchDisplay = "automatic";
   notchDownloadsEnabled = true;
   notchEnabled = true;
   notchGesturesEnabled = true;
@@ -148,6 +156,7 @@
   notchMascotShape = "ball";
   notchMascotStyle = "minimal";
   notchMascotVisitFrequency = "frequent";
+  notchModuleOrder = "music,agents,clipboard,files,controls,mixer,captures,system,tools,calendar,notifications,timer,camera,downloads,scratchpad,watch";
   notchMusicShowVolume = false;
   notchNotificationsEnabled = false;
   notchOpenOnHover = true;
