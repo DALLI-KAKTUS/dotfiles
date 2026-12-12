@@ -46,6 +46,7 @@ _: {
       "codex" # OpenAI coding agent for the terminal
       "antigravity"
       "antigravity-cli" # agy, Antigravity in the terminal
+      "herdr-app" # Herdr desktop GUI for terminal workspaces and coding agents
       # "antigravity-ide"
       # "chatgpt"
 

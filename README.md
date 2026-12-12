@@ -10,8 +10,8 @@ Homebrew casks. The colour scheme is mostly Catppuccin Mocha.
 
 | Path | Purpose |
 |---|---|
-| `flake.nix`, `flake.lock` | Pinned nixpkgs, unstable, nix-darwin, Home Manager and nix-homebrew inputs; `macOS` host |
-| `darwin-settings.nix` | macOS defaults, fonts, Nix GC, Touch ID and Control Center activation |
+| `flake.nix`, `flake.lock` | Pinned nixpkgs, unstable, nix-darwin, Home Manager, nix-homebrew and `hermes-agent` inputs; `macOS` host |
+| `darwin-settings.nix` | macOS defaults, fonts, Nix GC, Touch ID, Control Center activation, and VPN-only `sshd` |
 | `brew-pkgs.nix` | Homebrew taps, formulae, casks and App Store apps |
 | `home/` | Home Manager packages, shell, editor and application settings |
 | `dotfiles/` | Sources for macOS preferences, wallpaper and initial app settings |
@@ -56,6 +56,26 @@ safety net—review staged files before committing, and never force-add a secret
 - **Claude Code:** The `claude-code` cask supplies the CLI (`package = null`). With
   `mutableSettings`, the values in `home/claude-code.nix` are merged into a writable
   `~/.claude/settings.json` on every switch; other settings changed in the app are kept.
+- **VPS remote agents & sync (`home/remote-agents.nix`, `home/herdr.nix`, `home/hermes.nix`):**
+  - `home/remote-agents.nix` declares `programs.ssh` (`vps` and `vps-git`, keeping Colima's SSH
+    include), ensures `~/Documents/Workspace` exists, configures `services.syncthing` (syncing
+    `~/Documents/Workspace` with the VPS), and adds `claude-vps` / `codex-vps` aliases.
+  - `home/herdr.nix` installs a hash-pinned `herdr` TUI binary, writes the Catppuccin Mocha theme
+    (`~/.config/herdr-app/themes/catppuccin-mocha.json`), and merges `Herdr.app` settings
+    (`~/.config/herdr-app/settings.json`), `herdr-core` machines
+    (`~/.local/state/herdr-core/default/machines.json`), TUI settings
+    (`~/.config/herdr/config.toml`), and the saved `VPS` TUI endpoint
+    (`~/.local/state/herdr/client/endpoints.json`) into writable state on activation. `Herdr.app`
+    itself comes from the `herdr-app` cask in `brew-pkgs.nix` (on first launch, Herdr also installs
+    its `herdr-agent-state` hooks for Hermes, Claude Code and Codex and its `~/.local/bin/{hc,herdr-core,herdr-app}` shims).
+  - `home/hermes.nix` uses the official `hermes-agent` flake (`v0.23.1`) and
+    `homeManagerModules.default` (`programs.hermes-agent` + `services.hermes-agent`) to install
+    Hermes Agent directly from Nix, enable the official `claude-subscription-directsdk-experimental`
+    plugin (bound to `/opt/homebrew/bin/claude`), manage `~/.hermes/config.yaml` and `~/.hermes/.env`
+    (optional local secrets in `secrets/hermes.env`), bootstrap `~/.hermes/brain`
+    (`hermes-brain.git`) + `plans`/`skills/shared` symlinks, and run the 5-minute
+    `hermes-brain-sync` LaunchAgent. No upstream `install.sh` is needed; OAuth credentials stay
+    local in `~/.hermes/auth.json`.
 - **KiCad and FreeCAD:** Both come from Homebrew casks and run as installed, without extra
   Python packages (no KiKit, no CadQuery workbench). `home/apps.nix` seeds KiCad's versioned
   `10.0` preferences and FreeCAD's `user.cfg` only if missing; keep personal libraries and PCM
@@ -124,8 +144,10 @@ After the switch, complete the steps macOS or third-party apps cannot do declara
   prompted for kitty, Loop and Vorssaint. Kitty is ad-hoc signed, so permissions
   may need to be granted again after updates. Approve the macFUSE extension in
   System Settings, then restart if requested.
-- Turn on FileVault, sign in to iCloud, set up Focus modes/notifications, add WireGuard tunnels
-  and join Wi-Fi networks.
+- Turn on FileVault, sign in to iCloud, set up Focus modes/notifications, add WireGuard tunnels,
+  add your phone's SSH public key to `~/.ssh/authorized_keys` and join Wi-Fi networks.
+  Remote Login (macOS SSH) is enabled by `services.openssh.enable` and restricted to the
+  WireGuard VPN subnet and key-only auth via `/etc/ssh/sshd_config.d/050-vpn-only.conf`.
 - Install KiCad PCM plugins and personal libraries, sign in to Steam, and install any
   `extraApps/` tools you need manually.
 

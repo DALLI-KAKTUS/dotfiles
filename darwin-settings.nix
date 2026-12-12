@@ -375,4 +375,21 @@ in {
       '';
     };
   };
+
+  # Turn on macOS Remote Login (sshd) declaratively. Access is restricted below.
+  services.openssh.enable = true;
+
+  # Public keys allowed to log in over SSH (served via /etc/ssh/nix_authorized_keys.d/<user>).
+  users.users.${user}.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILF6gm4ZOfOlXQnZbblSJX9fxRFilx9RVHoyWVd0MYHy herdr-mobile"
+  ];
+
+  # Restrict macOS Remote Login (sshd) to key-only access from the WireGuard VPN subnet.
+  environment.etc."ssh/sshd_config.d/050-vpn-only.conf".text = ''
+    PermitRootLogin no
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    PubkeyAuthentication yes
+    AllowUsers kaktus@10.8.0.* kaktus@fdcc:ad94:bacf:61a4::cafe:*
+  '';
 }

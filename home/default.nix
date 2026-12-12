@@ -11,6 +11,9 @@ _: {
     ./claude-code.nix
     ./qalculate.nix
     ./vscode.nix
+    ./herdr.nix
+    ./hermes.nix
+    ./remote-agents.nix
   ];
 
   xdg.enable = true;
